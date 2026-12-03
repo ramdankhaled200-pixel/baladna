@@ -228,13 +228,17 @@ button.row:active{background:#F1F3EC}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* حسابات */
-.whoami{display:flex;align-items:center;gap:10px;padding:4px 0 2px}
+.whoami{display:flex;align-items:center;gap:10px;padding:2px 0 4px}
 .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,var(--pr-l),var(--pr-d));color:var(--pr-fg);font:700 17px var(--disp);box-shadow:0 0 0 1.5px var(--gold)}
 .av.big{width:60px;height:60px;font-size:26px}
-.whoami .nm{flex:1;min-width:0;color:var(--hd-fg-s);font-weight:600;font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.whoami .nm small{display:block;color:var(--hd-fg2);font-weight:500;font-size:12px}
-.whoami button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:11px;background:var(--hd-btn-bg);border:1px solid var(--hd-btn-bd);color:var(--hd-btn-fg);font:600 12.5px var(--sans)}
-.whoami button.sq{padding:0;width:36px;justify-content:center}
+.mk{width:46px;height:46px;flex:none;filter:drop-shadow(0 4px 10px rgba(242,183,5,.28))}
+.mk svg{width:100%;height:100%;display:block}
+.wm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.wm b{font:400 30px/1 var(--disp);color:#fff;letter-spacing:0;display:block;padding-top:2px}
+.wm span{font-size:12.5px;color:var(--hd-fg2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wm .rl{display:inline-flex;align-items:center;gap:3px;min-height:24px;padding:0 8px 0 6px;border-radius:999px;background:rgba(242,183,5,.16);color:var(--gold);font:600 12px var(--sans);max-width:100%;white-space:nowrap;overflow:hidden}
+.wm .rl .ic{width:14px;height:14px;stroke-width:2.2}
+.whoami .sq{display:inline-flex;align-items:center;justify-content:center;width:38px;min-height:38px;padding:0;border-radius:12px;background:var(--hd-btn-bg);border:1px solid var(--hd-btn-bd);color:var(--hd-btn-fg)}
 .acct{display:flex;align-items:center;gap:14px}
 .rch{gap:6px!important}
 .rchip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--bg);font-size:11.5px;font-weight:600;color:var(--ink2)}
@@ -266,10 +270,11 @@ button.row:active{background:#F1F3EC}
 .vb .ic{width:13px;height:13px}
 
 /* ===== الرئيسية ===== */
-.top{position:relative;color:#F6F2E4;padding:14px 16px 18px;border-radius:0 0 26px 26px;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,var(--hero-glow) 0%,transparent 55%),linear-gradient(165deg,var(--hero-a),var(--hero-b) 75%,var(--hero-c))}
-.top>*{position:relative}
-.top .gr{font-size:13px;color:var(--on-d)}
-.top h1{font-size:22px;margin:0 0 12px;color:#fff}
+.top{position:relative;color:#F6F2E4;padding:14px 16px 18px;border-radius:0 0 26px 26px;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,var(--hero-glow) 0%,transparent 55%),linear-gradient(180deg,var(--hd-bg) 0,var(--hero-a) 34%,var(--hero-b) 78%,var(--hero-c))}
+.top::after{content:"";position:absolute;inset-inline-end:10px;top:8px;width:118px;height:118px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23F2B705' stroke-opacity='.2' stroke-width='1.4'%3E%3Cpath d='M5 60V29a27 27 0 0 1 54 0V60Z'/%3E%3Cpath d='M19 60V32a13 13 0 0 1 26 0V60Z'/%3E%3Ccircle cx='32' cy='23' r='4.2'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+.top>*{position:relative;z-index:1}
+.top .gr{font-size:13.5px;color:var(--gold);font-weight:600;margin-top:6px}
+.top h1{font-size:32px;line-height:1.25;margin:0 0 14px;color:#fff}
 .top .addr{margin-top:0}
 .srch{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;text-align:start;background:#fff;color:var(--mute);border-radius:14px;padding:0 14px;min-height:48px;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
 .srch .ic{color:var(--palm-d)}
@@ -436,6 +441,39 @@ body.lvmode .demo{padding-top:calc(6px + var(--sat))}
 .pbar b{font-size:14.5px}.pbar small{font-size:12.5px;line-height:1.4;color:#6F5214}
 .pbx{flex:none;width:30px;height:30px;border-radius:50%;background:transparent;border:0;color:#6F5214;font-size:22px;line-height:1}
 .prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prow b{flex:1;font-size:14px}
+
+/* ===== حسابي ===== */
+.mecard{position:relative;margin:14px 16px 12px;padding:16px;border-radius:22px;color:#F6F2E4;overflow:hidden;background:radial-gradient(110% 120% at 100% 0%,var(--hero-glow) 0%,transparent 60%),linear-gradient(165deg,var(--hero-a),var(--hero-b) 70%,var(--hero-c))}
+.mecard::after{content:"";position:absolute;inset-inline-end:-18px;bottom:-26px;width:130px;height:130px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23F2B705' stroke-opacity='.2' stroke-width='1.4'%3E%3Cpath d='M5 60V29a27 27 0 0 1 54 0V60Z'/%3E%3Cpath d='M19 60V32a13 13 0 0 1 26 0V60Z'/%3E%3Ccircle cx='32' cy='23' r='4.2'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+.mecard>*{position:relative;z-index:1}
+.mecard .ed{position:absolute;top:12px;inset-inline-end:12px;z-index:2;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--hd-btn-bg);border:1px solid var(--hd-btn-bd);color:var(--hd-btn-fg)}
+.mecard .mh{display:flex;align-items:center;gap:14px;padding-inline-end:44px}
+.mecard .mn{min-width:0}
+.mecard h2{font-size:24px;color:#fff;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mecard .ph{font-size:13.5px;color:var(--on-d);text-align:start;font-variant-numeric:tabular-nums}
+.mecard .mf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.mecard .mf small{color:var(--hd-fg2);font-size:12px;white-space:nowrap}
+.mecard .rchip{background:rgba(255,255,255,.1);color:#fff}
+.mecard .rchip.shop{background:rgba(242,183,5,.2);color:var(--gold)}
+.mecard .rchip.courier{background:rgba(255,255,255,.14);color:#fff}
+.mecard .rchip.owner{background:var(--gold);color:var(--ink)}
+.adc .ah{display:flex;align-items:center;gap:12px}
+.adc .ah>.ic{color:var(--gold-d);width:1.5em;height:1.5em}
+.adc .ah b{display:block;font-weight:700;line-height:1.4}
+.adc .ah small{font-size:12px}
+.inv,.help{background:var(--paper)}
+.inv{background:linear-gradient(180deg,var(--gold-l),var(--paper) 140%);border-color:rgba(242,183,5,.45)}
+.ih{display:flex;align-items:center;gap:12px}
+.ih .t{font-weight:700;font-size:16px}.ih .m{font-size:13px;color:var(--mute);line-height:1.5}
+.ideas{padding:4px 14px 14px}
+.idea{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.idea:last-of-type{border-bottom:0}
+.idea .t{font-weight:700;line-height:1.45}.idea .m{font-size:13px;color:var(--mute);line-height:1.5;margin-top:1px}
+.idea .lnk{display:inline-block;margin-top:4px;color:var(--mute);text-decoration:underline;font-weight:600}
+.vt{flex:none;min-width:54px;min-height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:var(--bg);border:1px solid var(--line);color:var(--ink2);transition:background .15s,transform .12s}
+.vt b{font-size:14px;line-height:1.1}.vt .ic{width:18px;height:18px;stroke-width:2.2}
+.vt.on{background:linear-gradient(170deg,var(--pr-l),var(--pr-d));border-color:transparent;color:var(--pr-fg);box-shadow:0 6px 14px -8px var(--pr-sh)}
+.vt:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -450,7 +488,7 @@ body.lvmode .demo{padding-top:calc(6px + var(--sat))}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796292872';
+const BUILD='1796293553';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -504,7 +542,7 @@ chart:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
 sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
-go:'<path d="m15 6-6 6 6 6"/>',back:'<path d="m9 6 6 6-6 6"/>',
+go:'<path d="m15 6-6 6 6 6"/>',up:'<path d="m6 15 6-6 6 6"/>',chevd:'<path d="m6 9 6 6 6-6"/>',back:'<path d="m9 6 6 6-6 6"/>',
 bike:'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
 moto:'<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5H14l2.2-6.5H19"/><path d="M13.5 10 12 6.5H9.5"/><path d="M7 12.5h5"/>',
 tuk:'<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="17.5" r="2.5"/><path d="M4 17.5H3V9a2 2 0 0 1 2-2h8l4.5 5V17.5"/><path d="M9 17.5h5"/><path d="M13 7v5h4.5"/>',
@@ -542,6 +580,7 @@ leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-
 sweet:'<path d="M6 11a6 6 0 0 1 12 0"/><path d="M5 11h14l-1.5 9h-11L5 11Z"/><path d="M9.5 14.5l.5 3M14.5 14.5l-.5 3"/><circle cx="12" cy="3.8" r="1"/>'
 };
 const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
+const MARK=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD43F"/><stop offset="1" stop-color="#F0A800"/></linearGradient></defs><path d="M5 60V29a27 27 0 0 1 54 0V60Z" fill="url(#mk-g)"/><path d="M19 60V32a13 13 0 0 1 26 0V60Z" style="fill:var(--hd-bg)"/><circle cx="32" cy="23" r="4.2" style="fill:var(--logo-bg)"/></svg>`;
 const LOGO=`<svg viewBox="0 0 64 64" aria-label="بلدنا"><rect width="64" height="64" rx="15" style="fill:var(--logo-bg)"/><path d="M9.400 58.500V29.100a22.600 22.600 0 0 1 45.200 0V58.500Z" style="fill:var(--pr-l)"/><path d="M20.600 58.500V31a11.400 11.400 0 0 1 22.800 0V58.500Z" style="fill:var(--dkc-b)"/><circle cx="32" cy="22" r="3.700" style="fill:var(--logo-bg)"/></svg>`;
 
 /* ============ الأقسام ============ */
@@ -769,7 +808,7 @@ function liveLogout(expired){
 }
 
 /* ---------- رسائل الأخطاء ---------- */
-const ERR={login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
+const ERR={limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
  shop_closed:'المحل مقفول دلوقتي',place:'المنطقة مش متاحة',empty:'السلة فاضية',product:'في منتج من اللي طلبته مبقاش متاح. راجع السلة',
  addr:'اكتب عنوانك الأول: رقم البيت وأقرب علامة',not_allowed:'مش مسموح بالإجراء ده',not_ready:'الأوردر مش جاهز أو مندوب تاني استلمه',
  veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الكاش معاك وصل للحد. سلّم الكاش الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
@@ -1278,15 +1317,20 @@ function vMe(){
   const u=me(),rs=rolesOf(u),mine=S.orders.filter(o=>o.uid===u.id),done=mine.filter(o=>o.status==='delivered'),spent=done.reduce((a,o)=>a+o.total,0);
   const since=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(u.since);
   const rq=S.reqs.filter(r=>r.uid===u.id&&r.st!=='done').map(r=>r.st==='pending'?`<div class="note warn">${ic('clock')}<span>طلبك كـ ${reqLbl(r)} مستني مراجعة صاحب المشروع.</span></div>`:`<div class="note bad">${ic('alert')}<span>طلبك كـ ${reqLbl(r)} اتّرفض. كلّم الدعم لو عايز تعرف السبب.</span></div>`).join('');
-  return `<div class="h-sec" style="margin-top:16px"><h2>حسابي</h2><button class="btn sm ghost" data-act="prof-edit">${ic('edit','sm')}عدّل بياناتي</button></div>
-  <div class="card acct">${avatar(u,'big')}<div style="flex:1;min-width:0"><b style="font-size:17px">${esc(u.n)}</b><div class="sm mute">عضو من ${since}</div><div class="sm mute" dir="ltr" style="text-align:start">${esc(nof(u.ph))}${u.mail?' · '+esc(u.mail):''}</div></div></div>
+  const ad=u.addr&&u.addr.lm?addrTxt(u.addr):'',pl=placeBy(S.ui.placeId),sup=S.cfg.support;
+  const chips=rs.map(r=>`<span class="rchip ${r}">${ic(ROLE_IC[r],'sm')}${ROLE_N[r]}</span>`).join('');
+  return `<section class="mecard"><button class="ed" data-act="prof-edit" aria-label="عدّل بياناتي">${ic('edit','sm')}</button>
+    <div class="mh">${avatar(u,'big')}<div class="mn"><h2>${esc(u.n)}</h2><div class="ph" dir="ltr">${esc(nof(u.ph))}</div></div></div>
+    <div class="mf"><div class="rch">${chips}</div><small>عضو من ${since}</small></div></section>
   ${rq}
+  <div class="card adc"><div class="ah">${ic('pin')}<div class="grow"><small class="mute">عنوان التوصيل</small><b>${esc(ad||'لسه ما ضفتش عنوانك')}</b><div class="sm mute">${esc(pl.n)} · ${n(pl.km)} كم</div></div><button class="btn sm ${ad?'ghost':'pri'}" data-act="addr">${ad?'عدّل':'ضيف عنوان'}</button></div></div>
   ${rs.length>1?`<div class="h-sec"><h2>أدواري</h2><small>بدّل في أي وقت</small></div><div class="list">${rs.map(r=>`<button class="row" data-act="mode" data-r="${r}"><div class="tile s" style="--tb:${r===S.ui.role?'var(--gold-l)':'var(--bg)'};--tc:var(--palm-d)">${ic(ROLE_IC[r])}</div><div class="grow"><div class="t">${ROLE_N[r]}</div><div class="m"><span>${r==='shop'?esc(shopBy(u.shopId).n):ROLE_D[r]}</span></div></div>${r===S.ui.role?ic('check','sm'):ic('go','go')}</button>`).join('')}</div>`:''}
+  ${inviteBlock()}
+  ${ideasBlock()}
   ${custAna(u)}
-  <div class="h-sec"><h2>التوصيل</h2></div>
-  <div class="list"><button class="row" data-act="addr"><div class="tile s">${ic('pin')}</div><div class="grow"><div class="t">عنوان التوصيل</div><div class="m"><span>${esc(u.addr&&u.addr.lm?addrTxt(u.addr):placeBy(S.ui.placeId).n)}</span></div></div>${ic('go','go')}</button>
-  <button class="row" data-act="sup"><div class="tile s">${ic('help')}</div><div class="grow"><div class="t">الدعم والخصوصية</div></div>${ic('go','go')}</button></div>
-  <div style="padding:16px"><button class="btn ghost blk" data-act="acct-pick">${ic('logout','sm')}بدّل الحساب</button><p class="xs mute" style="text-align:center;margin:12px 0 0">بلدنا · نسخة تجربة ١٫٠</p></div>`;
+  <div class="card help"><div class="ih"><div class="tile s">${ic('help')}</div><div class="grow"><div class="t">محتاج مساعدة؟</div><div class="m">${sup?'كلّمنا على واتساب أو اتصل':'الدعم وسياسة الخصوصية'}</div></div></div>
+    <div class="grid2" style="margin-top:12px">${sup?`<button class="btn pri" data-act="wa" data-ph="${esc(sup)}">${ic('chat','sm')}واتساب</button>`:''}<button class="btn ghost${sup?'':' blk'}" data-act="sup" style="${sup?'':'grid-column:1/-1'}">${ic('shield','sm')}الدعم والخصوصية</button></div></div>
+  <div style="padding:4px 16px 18px"><button class="btn ghost blk" data-act="acct-pick">${ic('logout','sm')}${LIVE?'تسجيل خروج':'بدّل الحساب'}</button><p class="xs mute" style="text-align:center;margin:12px 0 0">بلدنا · نسخة تجربة ١٫٠</p></div>`;
 }
 function modeSheet(entry){
   const u=me(),rs=rolesOf(u);
@@ -1675,6 +1719,55 @@ Object.assign(AL,{
  'push-off':async()=>{await pushLeave(true);toast('اتقفلت الإشعارات على الجهاز ده');pushRefresh()},
  'push-test':async()=>{try{await rpc('push_test');toast('بعتنالك إشعار تجريبي. هيوصل خلال ثواني')}catch(e){toast(errAr(e),true)}}
 });
+/* ============ أفكار من الجيران + دعوة جار ============ */
+const APP_URL='https://ramdankhaled200-pixel.github.io/baladna/';
+const INVITE_TXT='جرّب تطبيق بلدنا: محلات أبو صير والتوصيل لحد باب بيتك. '+APP_URL;
+const IDEAS={list:[],at:0,busy:false,loaded:false};
+const IDEAS0=()=>[
+  {id:'d1',t:'توصيل الخضار والفاكهة الصبح بدري',b:'طلب بالليل ويوصل قبل الفطار',n:0,mine:false,own:false},
+  {id:'d2',t:'الدفع بالآجل للمحلات اللي بتثق فيهم',b:'تاخد الأوردر وتدفع آخر الأسبوع أو الشهر',n:0,mine:false,own:false},
+  {id:'d3',t:'ركن للمنتجات البلدي',b:'جبنة وبيض وعسل وعيش فلاحي من بيوت القرية',n:0,mine:false,own:false}];
+const onMeTab=()=>S.ui.userId&&S.ui.role==='customer'&&S.ui.tab.customer==='me';
+async function ideasLoad(force){
+  if(!LIVE){if(!IDEAS.loaded){IDEAS.list=IDEAS0();IDEAS.loaded=true}return}
+  if(IDEAS.busy||(!force&&IDEAS.loaded&&Date.now()-IDEAS.at<30000))return;
+  IDEAS.busy=true;
+  try{const r=await rpc('ideas_list');IDEAS.list=Array.isArray(r)?r:[];IDEAS.at=Date.now();IDEAS.loaded=true;if(onMeTab()&&canRender())render()}
+  catch(e){IDEAS.at=Date.now()}
+  finally{IDEAS.busy=false}
+}
+const ideaRow=i=>`<div class="idea"><div class="grow"><div class="t">${esc(i.t)}</div>${i.b?`<div class="m">${esc(i.b)}</div>`:''}${i.own?`<button class="lnk xs" data-act="idea-del" data-id="${esc(i.id)}">امسح فكرتي</button>`:''}</div><button class="vt ${i.mine?'on':''}" data-act="idea-vote" data-id="${esc(i.id)}" aria-pressed="${i.mine}" aria-label="${i.mine?'شيل تصويتك':'صوّت للفكرة'}">${ic('up','sm')}<b class="num">${n(i.n)}</b></button></div>`;
+const ideasBlock=()=>{
+  if(LIVE||!IDEAS.loaded)ideasLoad();
+  const L=IDEAS.list;
+  return `<div class="h-sec"><h2>أفكار من الجيران</h2><small>صوّت على اللي تحبه</small></div>
+  <div class="card ideas">${L.length?L.map(ideaRow).join(''):`<div class="empty sm" style="padding:14px 0">${IDEAS.loaded?'لسه مفيش أفكار. كون إنت أول واحد يقترح.':'بنحمّل الأفكار…'}</div>`}
+  <button class="btn ghost blk" style="margin-top:10px" data-act="idea-new">${ic('plus','sm')}اقترح فكرة</button></div>`;
+};
+const inviteBlock=()=>`<div class="card inv"><div class="ih"><div class="tile s">${ic('chat')}</div><div class="grow"><div class="t">ادعي جارك</div><div class="m">كل ما الجيران يزيدوا، المحلات والمناديب بيزيدوا والتوصيل بيسرّع.</div></div></div>
+  <div class="grid2" style="margin-top:12px"><button class="btn pri" data-act="invite-wa">${ic('chat','sm')}ابعت واتساب</button><button class="btn ghost" data-act="invite-copy">${ic('copy','sm')}انسخ الرابط</button></div></div>`;
+const ideaSheet=()=>openSheet('اقترح فكرة',`<p class="sm mute" style="margin:0 0 12px">اكتب حاجة تحب تلاقيها في بلدنا. الجيران هيصوّتوا عليها.</p>
+  <label class="fld"><span>الفكرة</span><input class="inp" id="idea-t" maxlength="60" autocomplete="off" placeholder="مثال: خدمة توصيل الغاز"></label>
+  <label class="fld"><span>تفاصيل (اختياري)</span><textarea class="inp" id="idea-b" maxlength="160" rows="2" placeholder="اشرح الفكرة في سطر"></textarea></label>
+  <button class="btn pri blk" data-act="idea-send">ابعت الفكرة</button>`);
+const AI={
+ 'invite-wa':()=>{const u='https://wa.me/?text='+encodeURIComponent(INVITE_TXT);
+   if(navigator.share){navigator.share({text:INVITE_TXT}).catch(()=>{})}else window.open(u,'_blank','noopener')},
+ 'invite-copy':()=>{const done=()=>toast('اتنسخ الرابط'),fail=()=>openSheet('رابط بلدنا',`<p class="num" dir="ltr" style="word-break:break-all;margin:0">${esc(APP_URL)}</p>`);
+   try{navigator.clipboard.writeText(APP_URL).then(done,fail)}catch(e){fail()}},
+ 'idea-new':()=>ideaSheet(),
+ 'idea-send':async()=>{const t=($('#idea-t')?.value||'').trim(),b=($('#idea-b')?.value||'').trim();
+   if(t.length<4){toast('اكتب الفكرة في ٤ حروف على الأقل',true);return}
+   if(!LIVE){IDEAS.list.unshift({id:'l'+Date.now(),t,b:b||null,n:1,mine:true,own:true});closeSheet();render();toast('اتضافت فكرتك');return}
+   try{await rpc('idea_add',{p_title:t,p_body:b});closeSheet();await ideasLoad(true);toast('اتضافت فكرتك')}catch(e){toast(errAr(e),true)}},
+ 'idea-vote':async d=>{const i=IDEAS.list.find(x=>x.id===d.id);if(!i)return;
+   i.mine=!i.mine;i.n+=i.mine?1:-1;render();
+   if(!LIVE)return;
+   try{await rpc('idea_vote',{p_idea:d.id})}catch(e){toast(errAr(e),true);await ideasLoad(true)}},
+ 'idea-del':d=>confirmSheet('نمسح فكرتك؟','هتختفي من القائمة.','امسح',async()=>{closeSheet();
+   if(!LIVE){IDEAS.list=IDEAS.list.filter(x=>x.id!==d.id);render();return}
+   try{await rpc('idea_hide',{p_idea:d.id});await ideasLoad(true);toast('اتمسحت')}catch(e){toast(errAr(e),true)}},true),
+};
 /* ============ المحل ============ */
 const timer=(t0,sla,label='')=>`<span class="timer" data-t0="${t0}" data-sla="${sla}" data-lbl="${label}"></span>`;
 function who(role){
@@ -1929,9 +2022,10 @@ function render(top){
   $('#who').style.display='';$('#tabs').style.display='';
   const rs=rolesOf(u);if(!rs.includes(S.ui.role))S.ui.role='customer';
   const role=S.ui.role;if(role==='shop')S.ui.shopId=u.shopId;if(role==='courier')S.ui.courId=u.courId;
-  $('#who').innerHTML=`<button class="avb" data-act="prof-edit" aria-label="بياناتي">${avatar(u)}</button><div class="nm">${esc(u.n)}<small>${ROLE_N[role]}${role==='shop'?' · '+esc(shopBy(u.shopId).n):''}</small></div>${rs.length>1?`<button data-act="mode-pick">${ic('refresh','sm')}بدّل الوضع</button>`:''}<button class="sq" data-act="acct-pick" aria-label="بدّل الحساب">${ic('logout','sm')}</button>`;
+  const shn=role==='shop'&&u.shopId?shopBy(u.shopId):null,sub=role==='customer'?'محلات أبو صير':ROLE_N[role]+(shn?' · '+shn.n:''),multi=rs.length>1;
+  $('#who').innerHTML=`<div class="mk">${MARK}</div><div class="wm"><b>بلدنا</b>${multi?`<button class="rl" data-act="mode-pick" aria-label="بدّل الوضع">${esc(ROLE_N[role]+(shn?' · '+shn.n:''))}${ic('chevd','sm')}</button>`:`<span>${esc(sub)}</span>`}</div><button class="avb" data-act="prof-edit" aria-label="بياناتي">${avatar(u)}</button><button class="sq" data-act="acct-pick" aria-label="بدّل الحساب">${ic('logout','sm')}</button>`;
   const v=({customer:vCustomer,shop:vShop,courier:vCourier,owner:vOwner})[role]();
-  view.innerHTML=(LIVE?pushBar():'')+v.html;$('#tabs').innerHTML=v.tabs;view.scrollTop=top?0:keep;if(!top)view.querySelectorAll('.bn,.hs').forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i]});tick();save();watchNew();
+  {const pb=LIVE?pushBar():'';view.innerHTML=role==='customer'&&pb&&v.html.includes('</section>')?v.html.replace('</section>','</section>'+pb):pb+v.html}$('#tabs').innerHTML=v.tabs;view.scrollTop=top?0:keep;if(!top)view.querySelectorAll('.bn,.hs').forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i]});tick();save();watchNew();
 }
 function tick(){
   const t=nowTs();
@@ -2031,7 +2125,7 @@ const A={
    if(!Object.keys(items).length){toast('المنتجات دي مش متاحة دلوقتي',true);return}
    S.ui.cart={shopId:x.id,items};S.ui.tab.customer='cart';S.ui.openShop=null;render(true);toast('اتضافت للسلة')}
 };
-Object.assign(A,A2);
+Object.assign(A,A2,AI);
 function poKeep(){if(!PO)return;PO.name=$('#po-name')?.value??PO.name;PO.phone=$('#po-phone')?.value??PO.phone}
 function poRestore(){if(PO.name)$('#po-name').value=PO.name;if(PO.phone)$('#po-phone').value=PO.phone}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el)}});
