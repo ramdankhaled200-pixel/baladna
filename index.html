@@ -393,6 +393,7 @@ button.row:active{background:#F1F3EC}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
+const BUILD='1796284064';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -1346,10 +1347,27 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='q-in'&&S.ui.page){S.ui.page.q=e.target.value;$('#sr').innerHTML=searchRes(e.target.value)}});
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-act="bar"]');if(el)A.bar(el.dataset,el)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+/* ============ تحديث تلقائي ============ */
+let updPending=false;
+async function checkUpdate(){
+  try{
+    const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m||m[1]===BUILD)return;
+    updPending=true;applyUpdate();
+  }catch(e){}
+}
+function applyUpdate(){
+  if(!updPending)return;
+  if($('#sheet.on')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+  updPending=false;save();toast('في نسخة أحدث. بنحدّث التطبيق…');
+  setTimeout(()=>{try{navigator.serviceWorker?.getRegistration().then(r=>r&&r.update())}catch(e){}location.reload()},900);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 /* ============ تشغيل ============ */
 function boot(){
   init();render(true);
   setInterval(tick,1000);
+  setTimeout(checkUpdate,2500);setInterval(()=>{checkUpdate();applyUpdate()},180000);
   setInterval(()=>{if(!$('#sheet.on')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))render()},30000);
   try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
