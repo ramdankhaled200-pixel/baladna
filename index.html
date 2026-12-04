@@ -591,6 +591,27 @@ button.row[data-act]:active,.cartbar:active{transform:scale(.988)}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01ms!important;animation-delay:0s!important}}
 .splash .ld{display:block;width:54px;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,transparent,var(--gold,#F0A800),transparent);background-size:200% 100%;animation:ldm 1s linear infinite}
 @keyframes ldm{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ===== عروض + إضافات السلة ===== */
+.ofb{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#6B3A00;background:var(--gold-l);border-radius:999px;padding:3px 9px;margin-top:5px;margin-inline-end:5px;width:fit-content;max-width:100%}
+.ofb .ic{width:12px;height:12px;flex:none}
+.ofb.b{background:#FBE7A6;color:#5A3F00}
+.deal .ofb{font-size:10.5px;padding:2px 7px;margin:0;white-space:nowrap;align-self:flex-start}
+.ofh{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);margin-top:5px}
+.ofh .ic{width:13px;height:13px}
+.ofh.ok{color:var(--ok);font-weight:600}
+.cxc{margin-top:12px}
+.cxr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.cxc>.cxr:first-child{border-top:0;padding-top:2px}
+.cxr>.ic{flex:none;width:22px;height:22px;color:var(--ink2)}
+.cxr .grow b{display:block;font-size:14.5px}
+.cxr .grow small{display:block;font-size:12px;color:var(--mute);line-height:1.45;margin-top:1px}
+.cxp{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.qn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qn .chip{padding:6px 12px;font-size:12.5px}
+.obd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.obd .pill{font-size:12px}
+.obd button.pill{cursor:pointer}
 </style>
 </head>
 <body>
@@ -619,7 +640,7 @@ button.row[data-act]:active,.cartbar:active{transform:scale(.988)}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796363293';
+const BUILD='1796364508';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -710,6 +731,13 @@ chicken:'<path d="M14.5 4a5.5 5.5 0 0 1 4.8 8.2c-1.2 2-3.6 2.8-5.5 2.3l-2.3 2.3a
 leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/>',
 sweet:'<path d="M6 11a6 6 0 0 1 12 0"/><path d="M5 11h14l-1.5 9h-11L5 11Z"/><path d="M9.5 14.5l.5 3M14.5 14.5l-.5 3"/><circle cx="12" cy="3.8" r="1"/>'
 };
+IC.tag='<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.3"/>';
+IC.heart='<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>';
+IC.gift='<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-2.5 0-4-1-4-2.5S9.5 3 12 8c2.5-5 4-4 4-2.5S14.5 8 12 8Z"/>';
+IC.mute='<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17Z"/><path d="M10 20a2 2 0 0 0 4 0M4 4l16 16"/>';
+IC.pause='<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+IC.share='<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>';
+IC.x2='<path d="M6 6l12 12M18 6L6 18"/>';
 const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const MARK=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD43F"/><stop offset="1" stop-color="#F0A800"/></linearGradient></defs><path d="M5 60V29a27 27 0 0 1 54 0V60Z" fill="url(#mk-g)"/><path d="M19 60V32a13 13 0 0 1 26 0V60Z" style="fill:var(--hd-bg)"/><circle cx="32" cy="23" r="4.2" style="fill:var(--logo-bg)"/></svg>`;
 const LOGO=`<svg viewBox="0 0 64 64" aria-label="بلدنا"><rect width="64" height="64" rx="15" style="fill:var(--logo-bg)"/><path d="M9.400 58.500V29.100a22.600 22.600 0 0 1 45.200 0V58.500Z" style="fill:var(--pr-l)"/><path d="M20.600 58.500V31a11.400 11.400 0 0 1 22.800 0V58.500Z" style="fill:var(--dkc-b)"/><circle cx="32" cy="22" r="3.700" style="fill:var(--logo-bg)"/></svg>`;
@@ -799,12 +827,12 @@ const slaDel=o=>shopBy(o.shopId).cat==='grocery'?S.cfg.slaDelGrocery:S.cfg.slaDe
 
 /* ============ الأوردرات ============ */
 let seq0=1000;
-function newOrder({shopId,placeId,lines,name,phone,note,source='app',uid=null,at,addr=null}){
+function newOrder({shopId,placeId,lines,name,phone,note,source='app',uid=null,at,addr=null,silent=false,photo=null,forO=false,disc=0}){
   const sh=shopBy(shopId),pl=placeBy(placeId);
-  const items=lines.map(([pid,q])=>{const p=sh.prods.find(x=>x.id===pid);return{pid,n:p.n,p:p.p,q,sz:p.sz}});
-  const goods=items.reduce((a,i)=>a+i.p*i.q,0), size=items.reduce((a,i)=>a+i.sz*i.q,0), veh=vehNeed(size), fee=feeFor(pl.km,veh);
+  const items=lines.map(([pid,q])=>{const p=sh.prods.find(x=>x.id===pid),fr=typeof freeQty==='function'?freeQty(p,q):0;return fr?{pid,n:p.n,p:p.p,q,sz:p.sz,fr}:{pid,n:p.n,p:p.p,q,sz:p.sz}});
+  const goods=items.reduce((a,i)=>a+i.p*(i.q-(i.fr||0)),0), size=items.reduce((a,i)=>a+i.sz*i.q,0), veh=vehNeed(size), fee=Math.max(0,feeFor(pl.km,veh)-disc);
   const o={id:'o'+(++S.seq),no:S.seq,shopId,placeId,km:pl.km,items,goods,fee,total:goods+fee,veh,code:String(1000+Math.floor(Math.random()*9000)),
-    name:name||'عميل',phone:phone||'',note:note||'',source,uid,addr:addr?{...addr}:null,busy:sh.busy||0,status:'placed',t:{placed:at||nowTs()},courierId:null,courierPay:0};
+    name:name||'عميل',phone:phone||'',note:note||'',source,uid,addr:addr?{...addr}:null,busy:sh.busy||0,disc:disc||0,silent:!!silent,photo:photo||null,forO:!!forO,status:'placed',t:{placed:at||nowTs()},courierId:null,courierPay:0};
   S.orders.unshift(o);save();return o;
 }
 const markReady=id=>{const o=ordBy(id);if(o&&o.status==='placed'){o.status='ready';o.t.ready=nowTs();save()}};
@@ -957,14 +985,14 @@ function liveLogout(expired){
 }
 
 /* ---------- رسائل الأخطاء ---------- */
-const ERR={exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'عندك أوردرين مقبولين. استلمهم الأول',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
+const ERR={exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'وصلت للحد الأقصى. شيل حاجة قديمة الأول أو استنى شوية',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
  shop_closed:'المحل مقفول دلوقتي',place:'المنطقة مش متاحة',empty:'السلة فاضية',product:'في منتج من اللي طلبته مبقاش متاح. راجع السلة',
  addr:'اكتب عنوانك الأول: رقم البيت وأقرب علامة',not_allowed:'مش مسموح بالإجراء ده',not_ready:'الأوردر مش جاهز أو مندوب تاني استلمه',
  veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الكاش معاك وصل للحد. سلّم الكاش الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
  not_yours:'الأوردر مش معاك',pending:'عندك طلب لسه مستني المراجعة',has_role:'عندك الدور ده بالفعل',bad_value:'القيمة مش صحيحة',not_admin:'مش مسموح',
  nothing:'مفيش حاجة تتدفع دلوقتي',not_found:'مش موجود',last_owner:'لازم يفضل مالك واحد على الأقل',net:'مفيش اتصال بالنت. جرّب تاني',
  bad_code:'الكود غلط. اطلبه من العميل',locked:'الكود اتقفل بعد محاولات كتير. كلّم صاحب المشروع',
- bad_state:'مش وقت الصورة دي للأوردر ده',img:'الصورة دي مش مدعومة. جرّب صورة تانية',confirm_on:'السيرفر لسه مفعّل تأكيد الإيميل. لازم يتقفل من الإعدادات'};
+ bad_state:'مش وقت الصورة دي للأوردر ده',img:'الصورة دي مش مدعومة. جرّب صورة تانية',confirm_on:'السيرفر لسه مفعّل تأكيد الإيميل. لازم يتقفل من الإعدادات',coupon:'الكوبون ده مش شغّال أو خلص',coupon_min:'الكوبون ده محتاج طلب أكبر من كده',coupon_used:'إنت استخدمت الكوبون ده قبل كده'};
 function errAr(e){
   const m=String(e&&e.message||'');
   if(e&&e.net)return ERR.net;
@@ -1009,7 +1037,8 @@ function liveApply(st,first){
   S.off=st.now-Date.now();
   if(!LV.cfgDirty){S.cfg={...CFG0,...st.cfg,demoHint:false};LV.cfgSig=JSON.stringify(cfgOut())}
   PLACES.length=0;st.places.forEach(p=>PLACES.push(p));
-  S.shops=st.shops.map(x=>({...x,hrs:x.hrs?String(x.hrs).split('-').map(Number):null,prods:x.prods.map(p=>({...p,old:p.old||0,d:p.d||''}))}));
+  S.shops=st.shops.map(x=>({...x,hrs:x.hrs?String(x.hrs).split('-').map(Number):null,offers:(x.offers||[]).map(o=>({...o,pr:o.pr!=null?+o.pr:null})),prods:x.prods.map(p=>({...p,old:p.old||0,d:p.d||''}))}));
+  S.favs=st.favs||[];S.addrs=st.addrs||[];applyOffers();
   S.cours=st.cours.map(c=>({...c,tenure:(st.now-c.since)/DAY}));
   S.orders=st.orders;S.hand=st.hand;S.cpay=st.cpay;S.shopPay=st.shopPay;S.reqs=st.reqs;S.users=st.users;
   const me=st.me;S.ui.userId=me.id;
@@ -1298,16 +1327,18 @@ function confirmSheet(title,msg,yesLabel,cb,danger){yesCb=cb;openSheet(title,`<p
 
 /* ============ العميل ============ */
 const cartCount=()=>Object.values(S.ui.cart.items).reduce((a,b)=>a+b,0);
-function cartLines(){const c=S.ui.cart;if(!c.shopId)return[];const sh=shopBy(c.shopId);return Object.entries(c.items).filter(([,q])=>q>0).map(([pid,q])=>({p:sh.prods.find(x=>x.id===pid),q}))}
+function cartLines(){const c=S.ui.cart;if(!c.shopId)return[];const sh=shopBy(c.shopId);return Object.entries(c.items).filter(([,q])=>q>0).map(([pid,q])=>{const p=sh.prods.find(x=>x.id===pid);return{p,q,fr:freeQty(p,q)}})}
 function cartTotals(){const L=cartLines(),sh=shopBy(S.ui.cart.shopId),pl=placeBy(S.ui.placeId);
-  const goods=L.reduce((a,l)=>a+l.p.p*l.q,0),size=L.reduce((a,l)=>a+l.p.sz*l.q,0),veh=vehNeed(size),fee=L.length?feeFor(pl.km,veh):0;return{L,sh,pl,goods,size,veh,fee,total:goods+fee}}
+  const goods=L.reduce((a,l)=>a+l.p.p*(l.q-l.fr),0),size=L.reduce((a,l)=>a+l.p.sz*l.q,0),veh=vehNeed(size),fee=L.length?feeFor(pl.km,veh):0;
+  const dF=L.length&&isFirstOrder()?Math.min(fee,Math.max(+S.cfg.firstDisc||0,0)):0,cp=cx().cpn,dC=L.length&&cp&&goods>=(cp.min||0)?Math.min(fee-dF,cp.val):0,disc=dF+dC;
+  return{L,sh,pl,goods,size,veh,fee,dF,dC,disc,total:goods+fee-disc,eta:L.length?prepOf(sh)+5+etaCustOf(pl.km,veh):0}}
 const myActive=()=>S.orders.filter(o=>o.uid===S.ui.userId&&['placed','ready','picked'].includes(o.status)).length;
 
 const nrm=s=>String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim();
 const CAT_ALIAS={bread:'عيش خبز فرن',food:'اكل وجبه مطعم',grocery:'بقاله ماركت سوبر',pharmacy:'دوا دواء ادويه صيدليه',butcher:'لحمه لحوم جزار',chicken:'فراخ فرخه دجاج بيض',veg:'خضار فاكهه فواكه',sweets:'حلويات كيك'};
 const greet=()=>{const h=Math.floor(minsOfDay(nowTs())/60);return h<12?'صباح الخير':h<17?'نهارك سعيد':'مساء الخير'};
 const shopsOf=cat=>S.shops.filter(s=>!cat||s.cat===cat);
-const dealsOf=cat=>S.shops.filter(s=>s.open&&(!cat||s.cat===cat)).flatMap(s=>s.prods.filter(p=>p.on&&p.old).map(p=>({s,p})));
+const dealsOf=cat=>S.shops.filter(s=>s.open&&(!cat||s.cat===cat)).flatMap(s=>s.prods.filter(p=>p.on&&(p.old||p.bo)).map(p=>({s,p})));
 const cartBar=()=>{if(!cartCount())return '';const T=cartTotals();return `<button class="cartbar" data-act="cart-go"><div class="cnt">${n(cartCount())}</div><div class="grow"><b>شوف السلة</b><small>${esc(T.sh.n)} · التوصيل ${money(T.fee)}</small></div><b class="num">${money(T.goods)}</b></button>`};
 const backBtn=(t='رجوع')=>`<button class="back" data-act="page-back">${ic('back')}${t}</button>`;
 function sortShops(list,mode){
@@ -1320,10 +1351,10 @@ function sortShops(list,mode){
 const sortChips=()=>[['all','الكل'],['open','مفتوح دلوقتي'],['rate','الأعلى تقييمًا'],['fast','الأسرع تجهيزًا']].map(([k,t])=>`<button class="chip ${S.ui.sort===k?'on':''}" data-act="sort" data-k="${k}">${t}</button>`).join('');
 const catTile=(k,big)=>{const c=CATS[k],cnt=shopsOf(k).length;return `<button class="cat" data-act="cat-open" data-k="${k}"><span class="ci" style="--tb:${c.tb}">${svgA('0 0 64 64',ART[k])}</span><span>${c.n}${big?`<small>${n(cnt)} محل</small>`:''}</span></button>`};
 function shopRow(s){
-  const pl=placeBy(S.ui.placeId),dl=s.open&&s.prods.some(p=>p.on&&p.old);
+  const pl=placeBy(S.ui.placeId),dl=s.open&&s.prods.some(p=>p.on&&(p.old||p.bo));
   return `<button class="row ${s.open?'':'closed'}" data-act="shop-open" data-id="${s.id}">${logo(s,58)}<div class="grow"><div class="t">${esc(s.n)}${verB(s)}</div><div class="m"><span>${CATS[s.cat].n}</span>${rtSpan(s)}<span>${ic('clock','sm')}تجهيز ${n(prepOf(s))} د</span></div><div class="m2"><span>${ic('bike','sm')}توصيل من ${money(feeFor(pl.km,'bike'))}</span>${dl?pill('عروض','gold'):''}${s.open&&s.busy?pill('مشغول شوية','warn'):''}</div></div>${s.open?'':pill('مقفول','bad')}${ic('go','go')}</button>`;
 }
-const dealCard=({s,p},hideShop)=>`<div class="deal"><button data-act="shop-open" data-id="${s.id}" style="text-align:start;display:flex;flex-direction:column;gap:6px;width:100%">${thumb(p,s.cat)}<div class="dn">${esc(p.n)}</div>${hideShop?'':`<div class="sh">${esc(s.n)}</div>`}</button><div class="pr"><div><b class="num">${money(p.p)}</b><s class="num">${money(p.old)}</s></div><button class="ad" data-act="add" data-s="${s.id}" data-id="${p.id}" aria-label="ضيف ${esc(p.n)} للسلة">${ic('plus','sm')}</button></div></div>`;
+const dealCard=({s,p},hideShop)=>`<div class="deal"><button data-act="shop-open" data-id="${s.id}" style="text-align:start;display:flex;flex-direction:column;gap:6px;width:100%">${thumb(p,s.cat)}<div class="dn">${esc(p.n)}</div>${hideShop?'':`<div class="sh">${esc(s.n)}</div>`}</button>${ofBadge(p)}${boBadge(p)}<div class="pr"><div><b class="num">${money(p.p)}</b>${p.old?`<s class="num">${money(p.old)}</s>`:''}</div><button class="ad" data-act="add" data-s="${s.id}" data-id="${p.id}" aria-label="ضيف ${esc(p.n)} للسلة">${ic('plus','sm')}</button></div></div>`;
 const BANN=[
  {c:'bread',c1:'#C27A1E',c2:'#8A4F0E',t:'عيش سخن من الفرن',s:'فرن الحاج سيد ومخبز الأمل',go:'شوف العيش'},
  {c:'pharmacy',c1:'#2F6DB5',c2:'#1B4580',t:'صيدليتك على باب بيتك',s:()=>`تجهيز في ${n(S.cfg.sla.pharmacy)} دقايق`,go:'اطلب دوا'},
@@ -1382,9 +1413,9 @@ function searchRes(q){
    (prods.length?`<div class="sub">منتجات (${n(prods.length)})</div><div class="list">${prods.map(({s,p})=>`<div class="prod ${s.open&&p.on?'':'closed'}">${thumb(p,s.cat)}<div class="grow"><div class="n">${esc(p.n)}</div>${pd(p)}<div class="sm mute">${esc(s.n)}</div><div class="p num">${money(p.p)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>${s.open&&p.on?`<button class="btn sm ghost" data-act="add" data-s="${s.id}" data-id="${p.id}">${ic('plus','sm')}أضف</button>`:pill(s.open?'خلصت':'المحل مقفول','bad')}</div>`).join('')}</div>`:'');
 }
 function vShopPage(){
-  const sh=shopBy(S.ui.openShop),c=S.ui.cart,pl=placeBy(S.ui.placeId),cat=CATS[sh.cat],deals=sh.open?sh.prods.filter(p=>p.on&&p.old):[];
+  const sh=shopBy(S.ui.openShop),c=S.ui.cart,pl=placeBy(S.ui.placeId),cat=CATS[sh.cat],deals=sh.open?sh.prods.filter(p=>p.on&&(p.old||p.bo)):[];
   const prods=sh.prods.map(p=>{const q=c.shopId===sh.id?(c.items[p.id]||0):0,can=sh.open&&p.on;
-    return `<div class="prod ${p.on?'':'closed'}">${thumb(p,sh.cat)}<div class="grow"><div class="n">${esc(p.n)}</div>${pd(p)}<div class="p num">${money(p.p)}${p.old?`<s>${money(p.old)}</s>`:''}</div></div>${can?(q?`<div class="qty"><button data-act="sub" data-id="${p.id}" aria-label="نقّص">${ic('minus','sm')}</button><b>${n(q)}</b><button class="add" data-act="add" data-id="${p.id}" aria-label="زوّد">${ic('plus','sm')}</button></div>`:`<button class="btn sm ghost" data-act="add" data-id="${p.id}">${ic('plus','sm')}أضف</button>`):pill(p.on?'مقفول':'خلصت','bad')}</div>`}).join('');
+    return `<div class="prod ${p.on?'':'closed'}">${thumb(p,sh.cat)}<div class="grow"><div class="n">${esc(p.n)}</div>${pd(p)}<div class="p num">${money(p.p)}${p.old?`<s>${money(p.old)}</s>`:''}</div>${ofBadge(p)}${boBadge(p)}${q?boHint(p,q):''}</div>${can?(q?`<div class="qty"><button data-act="sub" data-id="${p.id}" aria-label="نقّص">${ic('minus','sm')}</button><b>${n(q)}</b><button class="add" data-act="add" data-id="${p.id}" aria-label="زوّد">${ic('plus','sm')}</button></div>`:`<button class="btn sm ghost" data-act="add" data-id="${p.id}">${ic('plus','sm')}أضف</button>`):pill(p.on?'مقفول':'خلصت','bad')}</div>`}).join('');
   return `<div class="cover ${sh.cover?'hasimg':''}" style="--tb:${cat.tb};--tc:${cat.tc}">${sh.cover?`<img class="cimg" src="${sh.cover}" alt="">`:svgA('0 0 64 64',ART[sh.cat])}<button class="cb" data-act="shop-close">${ic('back','sm')}رجوع</button></div>
   <div class="sid" data-mini="${esc(sh.n)}">${logo(sh,68)}<h1>${esc(sh.n)}${verB(sh)}</h1><div class="sub"><span>${cat.n}</span>${rtSpan(sh)}${sh.open?pill('مفتوح','ok'):pill('مقفول','bad')}</div></div>
   <div class="facts"><div class="fact">${ic('clock')}<b>${n(prepOf(sh))} د</b><small>${sh.busy?'تجهيز (مشغول)':'تجهيز'}</small></div><div class="fact">${ic('bike')}<b>من ${money(feeFor(pl.km,'bike'))}</b><small>توصيل لـ ${esc(pl.n)}</small></div><div class="fact">${ic('star')}<b>${sh.rt&&sh.rt[1]?n(rtAvg(sh)):'جديد'}</b><small>${sh.rt&&sh.rt[1]?n(sh.rt[1])+' تقييم':'لسه مفيش تقييم'}</small></div></div>
@@ -1398,16 +1429,19 @@ function vShopPage(){
 }
 function vCart(){
   const T=cartTotals();if(!T.L.length)return `<div style="padding-top:40px">${empty('bag','السلة فاضية','<div class="sm">اختار محل وضيف منتجات</div><div class="sp"></div><button class="btn pri" data-act="tab" data-role="customer" data-k="home">شوف المحلات</button>')}</div>`;
-  const lines=T.L.map(l=>`<div class="prod"><div class="grow"><div class="n">${esc(l.p.n)}</div>${pd(l.p)}<div class="sm mute num">${money(l.p.p)} للواحد</div></div><div class="qty"><button data-act="sub" data-id="${l.p.id}">${ic('minus','sm')}</button><b>${n(l.q)}</b><button class="add" data-act="add" data-id="${l.p.id}">${ic('plus','sm')}</button></div></div>`).join('');
+  const lines=T.L.map(l=>`<div class="prod"><div class="grow"><div class="n">${esc(l.p.n)}</div>${pd(l.p)}<div class="sm mute num">${money(l.p.p)} للواحد${l.fr?` · <b style="color:var(--ok)">${n(l.fr)} ببلاش</b>`:''}</div>${ofBadge(l.p)}${boBadge(l.p)}</div><div class="qty"><button data-act="sub" data-id="${l.p.id}">${ic('minus','sm')}</button><b>${n(l.q)}</b><button class="add" data-act="add" data-id="${l.p.id}">${ic('plus','sm')}</button></div></div>`).join('');
   return `<div class="h-sec"><h2>سلتك من ${esc(T.sh.n)}</h2><button class="btn sm ghost" data-act="cart-clear">فضّي</button></div>
   <div class="list">${lines}</div>
   <button class="addr" style="margin:12px 16px 0;width:calc(100% - 32px);background:var(--paper);color:var(--ink);border-color:var(--line)" data-act="addr">${ic('pin')}<span><small style="color:var(--mute)">هنوصّل إلى</small><b>${esc(me().addr?addrTxt(me().addr):T.pl.n)}</b></span><small style="color:var(--mute)">غيّر</small></button>
   <div class="card" style="margin-top:12px">
     <div class="kv"><span>المنتجات</span><b class="num">${money(T.goods)}</b></div>
     <div class="kv"><span>التوصيل <span class="sm mute">(${n(T.pl.km)} كم، ${VEH[T.veh].n})</span></span><b class="num">${money(T.fee)}</b></div>
+    ${T.dF?`<div class="kv"><span>خصم أول طلب</span><b class="num" style="color:var(--ok)">− ${money(T.dF)}</b></div>`:''}${T.dC?`<div class="kv"><span>كوبون ${esc(cx().cpn.code)}</span><b class="num" style="color:var(--ok)">− ${money(T.dC)}</b></div>`:''}
     <div class="kv tot"><span>الإجمالي كاش عند الاستلام</span><b class="num">${money(T.total)}</b></div>
+    <div class="kv" style="border:0"><span class="sm mute">${ic('clock','sm')}هيوصلك تقريبًا خلال</span><span class="sm num">${n(T.eta)} دقيقة</span></div>
   </div>
-  <div class="card"><label class="fld"><span>الاسم</span><input class="inp" id="f-name" value="${esc(me().n)}" autocomplete="off"></label><label class="fld" style="margin:0"><span>ملاحظة للمحل أو المندوب (اختياري)</span><input class="inp" id="f-note" placeholder="مثلًا: الدور التاني، شقة ٤" autocomplete="off"></label></div>
+  ${isFirstOrder()&&S.cfg.firstCap?`<div class="note" style="margin-top:0">${ic('star')}<span>أول طلب ليك لحد ${money(S.cfg.firstCap)} (المنتجات والتوصيل). بعد أول توصيلة بيتفتح الحد.</span></div>`:''}
+  ${cartExtras(T)}
   <div style="padding:0 16px"><button class="btn pri blk" data-act="order-send">${ic('check')}أكّد الطلب</button><p class="sm mute" style="text-align:center;margin:8px 0 0">الدفع كاش للمندوب بعد ما تستلم. هتاخد كود تسليم.</p></div>`;
 }
 function stepper(o){
@@ -1429,7 +1463,7 @@ function etaText(o){
 function orderCard(o,mine=true){
   const sh=shopBy(o.shopId),active=['placed','ready','picked'].includes(o.status),cr=o.courierId&&o.status==='picked'?courBy(o.courierId):null;
   return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">طلب رقم ${nof(o.no)} · ${money(o.total)} كاش</div></div>${etaText(o)}</div>
-  <div class="sm mute" style="margin-top:8px">${o.items.map(i=>esc(i.n)+(i.q>1?' ×'+n(i.q):'')).join('، ')}</div>
+  <div class="sm mute" style="margin-top:8px">${o.items.map(itemTxt).join('، ')}</div>${orderBadgeRow(o)}
   ${active?stepper(o)+(o.status==='ready'&&o.courierId?`<div class="sm mute" style="text-align:center;margin-top:6px">${esc(courBy(o.courierId).n)} رايح للمحل ${o.etaShop?'· خلال '+n(o.etaShop)+' د':''}</div>`:o.status==='picked'?`<div class="sm mute" style="text-align:center;margin-top:6px">وقت التوصيل بيتحسب من لحظة ما المندوب استلم</div>`:'')+`<div class="acts" style="margin-top:10px">${callB(shopPhone(sh),'اتصل بالمحل')}${cr?callB(LIVE?o.cph:courPhone(cr),'اتصل بالمندوب'):''}</div><div class="code">${ic('key')}<div><b>كود التسليم</b><div class="xs mute">قوله للمندوب بس لما يوصلك</div></div><div class="v num">${n(o.code).replace(/[٬,]/g,'')}</div></div>
   ${o.status==='placed'?`<button class="btn dng blk sm" style="margin-top:10px" data-act="order-cancel" data-id="${o.id}">إلغاء الطلب</button>`:''}`:''}${active?'':phThumbs(o,['del'])+orderAfter(o)}</div>`;
 }
@@ -1727,7 +1761,9 @@ const AL={
  /* عميل */
  'order-send':()=>{const T=cartTotals();if(!T.L.length)return;const u=me();
    if(!(u.addr&&u.addr.house&&u.addr.lm)){addrSheet('order');return}
-   lv(()=>rpc('place_order',{p_shop:T.sh.id,p_place:u.addr.pid,p_lines:T.L.map(l=>({pid:l.p.id,q:l.q})),p_note:($('#f-note')?.value||'').trim(),p_addr:u.addr}),null,
+   const X=cartPayload(),pe=cartPayErr(X);if(pe){toast(pe,true);return}
+   lv(async()=>{const ph=X.photo?await upImg('order',X.photo):null;
+     return rpc('place_order',{p_shop:T.sh.id,p_place:u.addr.pid,p_lines:T.L.map(l=>({pid:l.p.id,q:l.q})),p_note:X.note,p_addr:u.addr,p_for_name:X.forO?X.fn:null,p_for_phone:X.forO?X.fp:null,p_silent:X.silent,p_photo:ph,p_coupon:X.cpn})},null,
      ()=>{S.ui.cart={shopId:null,items:{}};S.ui.tab.customer='orders';S.ui.openShop=null;render(true);toast('الطلب وصل للمحل. كود التسليم عندك تحت')},'بنبعت الطلب…')},
  'order-cancel':d=>confirmSheet('نلغي الطلب؟','الطلب لسه ماتجهّزش، تقدر تلغيه من غير حاجة.','ألغي الطلب',()=>{closeSheet();lv(()=>rpc('cust_cancel',{p_order:d.id}),'الطلب اتلغى')},true),
  rate:d=>lv(()=>rpc('rate_shop',{p_order:d.id,p_v:+d.v}),'شكرًا على تقييمك'),
@@ -2051,6 +2087,7 @@ function shopHome(sh,mineO){
   ${need?`<button class="strip" data-act="tab" data-role="shop" data-k="orders">${ic('bell')}<span><b>عندك ${n(need)} ${need>2?'أوردرات':need===2?'أوردرين':'أوردر'} مستنيك</b><small>افتح الأوردرات وجهّزها</small></span>${ic('go','go')}</button>`:`<div class="note ok" style="margin-top:14px">${ic('check')}<span>مفيش أوردرات مستنية دلوقتي.${live?` في ${n(live)} في الطريق للعميل.`:''}</span></div>`}
   <div class="kpis" style="margin-top:${need?'12px':'0'}"><div class="kpi hl"><small>مبيعات النهارده</small><b class="num">${money(sales)}</b></div><div class="kpi"><small>أوردرات اتسلّمت</small><b class="num">${n(dl.length)}</b></div><div class="kpi"><small>شغالة دلوقتي</small><b class="num">${n(need+live)}</b></div><div class="kpi"><small>هتستلم الساعة ١٠ م</small><b class="num">${money(st.net)}</b></div></div>
   <div class="card" style="margin-top:12px"><div class="kv" style="border:0;padding:0 0 8px"><span><b>لو المحل زحمة</b><div class="xs mute">العميل هيشوف إن التجهيز أبطأ</div></span></div><div class="seg2 sm" role="group" aria-label="زحمة المحل">${[[0,'عادي'],[10,'+١٠ دقايق'],[20,'+٢٠ دقيقة']].map(([v,l])=>`<button class="${(sh.busy||0)===v?'on':''}" data-act="busy" data-v="${v}" aria-pressed="${(sh.busy||0)===v}">${l}</button>`).join('')}</div></div>
+  ${offersCard(sh)}
   <div class="h-sec"><h2>تحليلات المحل</h2><button class="btn sm ghost" data-act="tab" data-role="shop" data-k="ana">كل التحليلات</button></div>
   ${tot[0]?chartCard('مبيعاتك آخر ٧ أيام',pts,money,{insight:best?`أحسن يوم: <b>${labD(best.k).wd}</b> · ${money(best.v)}`:'',every:0,table:false}):anaEmpty('لسه مفيش مبيعات','أول ما أوردراتك تتسلّم هتشوف مبيعاتك هنا.')}
   <div class="h-sec"><h2>منتجاتك</h2><button class="btn sm pri" data-act="prod-new">${ic('plus','sm')}أضف منتج</button></div>
@@ -2084,7 +2121,7 @@ function shopOrder(o,sh){
   const st={placed:['pill warn','جهّز الأوردر'],ready:['pill info',cr?'المندوب جاي':'مستني المندوب'],picked:['pill ok','مع '+(cr?cr.n:'')]}[o.status];
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>طلب رقم ${nof(o.no)}</b><span class="${st[0]}">${st[1]}</span></div>
   <div class="sm mute" style="margin-top:2px">${esc(o.name)} · ${esc(placeBy(o.placeId).n)} ${o.source==='phone'?'· طلب تليفون':''}</div>${o.phone?`<div class="acts" style="margin-top:8px">${callB(o.phone,'اتصل بالعميل')}${waB(o.phone)}</div>`:''}
-  <div style="margin:10px 0">${o.items.map(i=>`<div class="kv"><span>${esc(i.n)}</span><b>× ${n(i.q)}</b></div>`).join('')}</div>
+  <div style="margin:10px 0">${o.items.map(i=>`<div class="kv"><span>${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b>× ${n(i.q)}</b></div>`).join('')}</div>${orderBadgeRow(o)}
   ${o.note?`<div class="note warn" style="margin:0 0 10px">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}
   ${o.status==='placed'?`<div class="sm" style="margin-bottom:10px">الميعاد: ${n(slaPrep(o))} دقيقة من التأكيد. ${timer(o.t.placed,slaPrep(o))}</div><div class="grid2"><button class="btn pri" data-act="ready" data-id="${o.id}">${ic('check')}جاهز</button><button class="btn dng" data-act="reject" data-id="${o.id}">مش متاح</button></div>`
   :`${o.status==='ready'?(cr?`<div class="coming"><div class="ch">${ic(VEH[cr.veh].ic)}<div class="grow"><b>${esc(cr.n)} جاي لك</b><div class="sm mute">وعد يوصل خلال ${n(o.etaShop)} د</div></div>${timer(o.t.accept,o.etaShop,'وصوله')}</div><div class="acts">${callB(LIVE?o.cph:courPhone(cr),'اتصل بالمندوب')}${waB(LIVE?o.cph:courPhone(cr))}</div><button class="btn dng blk sm late-btn" data-act="drop-courier" data-id="${o.id}" data-late="${o.t.accept+(o.etaShop+5)*60000}" hidden>المندوب اتأخر. شيله</button></div>`:`<div class="sm mute" style="margin:2px 0 8px">${ic('clock','sm')} الأوردر جاهز. مستنيين أي مندوب يقبله.</div>${relNote(o)}`):''}${phThumbs(o,['pick'])}<div class="tm"><span>اتأكد ${tm(o.t.placed)}</span><span>جهّز ${tm(o.t.ready)}</span>${o.t.accept?`<span>المندوب قبل ${tm(o.t.accept)}</span>`:''}${o.t.picked?`<span>استلمه ${tm(o.t.picked)}</span>`:''}</div>`}</div>`;
@@ -2159,7 +2196,7 @@ function courOrder(o,c){
   return `<div class="card" style="border-color:var(--gold)"><div class="sg"><span class="pill ok">${ic('door','sm')}٢ · رايح للعميل</span>${timer(o.t.picked,o.etaCust||slaDel(o),'سلّم')}</div><b style="display:block;margin-top:8px">${esc(o.name)}</b>
   <div class="sm mute">${esc(sh.n)} ← ${esc(placeBy(o.placeId).n)} · ${n(o.km)} كم</div>
   <div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b>${o.note?'':''}</div></div>
-  ${contactRow(o.phone,o.addr)}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}
+  ${contactRow(o.phone,o.addr)}${orderBadgeRow(o)}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}
   <div class="kv" style="margin-top:8px"><span>هتحصّل كاش</span><b class="num">${money(o.total)}</b></div>
   <div style="margin-top:10px">${photoRow(o,'del','صوّر التسليم عند الباب')}</div>
   <label class="fld" style="margin:10px 0 8px"><span>كود التسليم من العميل</span><input class="inp code-in" id="code-${o.id}" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off"></label>
@@ -2225,6 +2262,136 @@ const AP={
     openSheet(PHL[d.k],`<img class="phfull" src="${esc(u)}" alt="${PHL[d.k]}"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)}</div>`)},
   'shop-cam':()=>{if(!shopBy(S.ui.shopId))return;
     camPick(f=>{const [w,h,q]=IMGS.prod;fitImg(f,w,h,q).then(d=>{prodSheet();FM.nw={prod:d};refreshPic('prod')}).catch(()=>toast('الصورة دي مش مدعومة. جرّب صورة تانية',true))})},
+};
+/* ============ العروض + إضافات السلة ============ */
+const DAYMS=864e5;
+const leftTxt=end=>{
+  const s=Math.max(0,Math.floor((end-nowTs())/1000)),d=Math.floor(s/86400);
+  if(s>=172800)return 'باقي '+n(d)+' أيام';
+  const p=v=>nof(String(v).padStart(2,'0'));
+  return 'باقي '+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60);
+};
+const cdSpan=end=>`<span class="cd num" data-end="${end}">${leftTxt(end)}</span>`;
+/* بيطبّق العروض على أسعار المنتجات (idempotent). المحل نفسه بيشوف أسعاره الأصلية */
+function applyOffers(){
+  const now=nowTs(),asShop=S.ui.role==='shop';
+  S.shops.forEach(sh=>{
+    const own=asShop&&sh.id===S.ui.shopId,offs=(sh.offers||[]).filter(o=>o.end>now);
+    sh.prods.forEach(p=>{
+      if(p._ap){p.p=p.b;if(p.ob)p.old=p.ob;else delete p.old}
+      p.b=p.p;p.ob=p.old||0;p._ap=0;delete p.of;delete p.bo;
+      if(own||!offs.length)return;
+      const po=offs.filter(o=>o.pid===p.id&&o.k!=='bundle'&&o.pr>0&&o.pr<p.b).sort((a,b)=>a.pr-b.pr)[0],
+            bo=offs.filter(o=>o.pid===p.id&&o.k==='bundle'&&o.buy>=1&&o.get>o.buy).sort((a,b)=>(b.get-b.buy)-(a.get-a.buy))[0];
+      if(po){p.old=Math.max(p.b,p.ob);p.p=po.pr;p.of={id:po.id,k:po.k,end:po.end};p._ap=1}
+      if(bo){p.bo={id:bo.id,buy:bo.buy,get:bo.get,end:bo.end};p._ap=1}
+    });
+  });
+}
+const freeQty=(p,q)=>p&&p.bo?Math.floor(q/p.bo.get)*(p.bo.get-p.bo.buy):0;
+const ofBadge=p=>p.of?`<span class="ofb">${ic('tag','sm')}${p.of.k==='day'?'عرض النهارده':'عرض الأسبوع'} · ${cdSpan(p.of.end)}</span>`:'';
+const boBadge=p=>p.bo?`<span class="ofb b">${ic('gift','sm')}اشتري ${n(p.bo.buy)} وخد ${n(p.bo.get)}</span>`:'';
+const boHint=(p,q)=>{if(!p.bo)return '';const fr=freeQty(p,q);
+  return fr?`<div class="ofh ok">${ic('gift','sm')}${n(fr)} ببلاش معاك</div>`:`<div class="ofh">اطلب ${n(p.bo.get)} وادفع ${n(p.bo.buy)} بس</div>`};
+
+/* ---------- السلة: بيانات إضافية ---------- */
+const cx=()=>S.ui.cart.x||(S.ui.cart.x={});
+function cxSave(){const x=cx(),g=id=>$('#'+id);
+  if(g('f-name'))x.name=g('f-name').value;if(g('f-note'))x.note=g('f-note').value;
+  if(g('f-fn'))x.fn=g('f-fn').value;if(g('f-fp'))x.fp=g('f-fp').value;if(g('f-cpn'))x.cin=g('f-cpn').value}
+const isFirstOrder=()=>!S.orders.some(o=>o.uid===S.ui.userId&&o.status==='delivered');
+const QN=['اتصل قبل ما توصل','سيب الطلب عند الباب','متدقش الجرس','الدور التاني'];
+function cartExtras(T){
+  const x=cx(),ph=T.sh.cat==='pharmacy',tg=(on,act)=>`<button class="toggle ${on?'on':''}" data-act="${act}" aria-pressed="${!!on}"></button>`;
+  const cp=x.cpn;
+  return `${ph?`<div class="note" style="margin-top:12px">${ic('shield')}<span>الصيدلية بتوصّل الأدوية اللي من غير روشتة بس. للأدوية المراقبة روح الصيدلية بنفسك.</span></div>`:''}
+  <div class="card cxc"><label class="fld"><span>الاسم</span><input class="inp" id="f-name" value="${esc(x.name!=null?x.name:me().n)}" autocomplete="off"></label>
+  <label class="fld" style="margin:0"><span>ملاحظة للمحل أو المندوب (اختياري)</span><input class="inp" id="f-note" value="${esc(x.note||'')}" maxlength="150" placeholder="مثلًا: شقة ٤، اتصل بيا" autocomplete="off"></label>
+  <div class="qn">${QN.map(t=>`<button class="chip" data-act="qnote" data-t="${esc(t)}">${t}</button>`).join('')}</div></div>
+  <div class="card cxc">
+    <div class="cxr">${ic('mute')}<div class="grow"><b>توصيل صامت</b><small>المندوب يسيب الطلب عند الباب من غير رن أو مكالمة</small></div>${tg(x.silent,'cx-silent')}</div>
+    <div class="cxr">${ic('user')}<div class="grow"><b>الطلب لشخص تاني</b><small>المندوب هيتصل بيه هو</small></div>${tg(x.forO,'cx-for')}</div>
+    ${x.forO?`<div class="grid2" style="margin-top:8px"><label class="fld" style="margin:0"><span>اسم المستلم</span><input class="inp" id="f-fn" value="${esc(x.fn||'')}" maxlength="40" autocomplete="off"></label><label class="fld" style="margin:0"><span>رقمه</span><input class="inp" id="f-fp" value="${esc(x.fp||'')}" inputmode="numeric" maxlength="11" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off"></label></div>`:''}
+    <div class="cxr">${ic('camera')}<div class="grow"><b>صوّر طلبك</b><small>${ph?'صوّر العلبة أو الورقة اللي مكتوب فيها طلبك':'ورقة بالمطلوب أو صورة للمنتج'}</small></div>${x.photo?`<img class="cxp" src="${x.photo}" alt=""><button class="btn sm ghost" data-act="cx-photo-x" aria-label="امسح الصورة">${ic('trash','sm')}</button>`:`<button class="btn sm ghost" data-act="cx-photo">${ic('plus','sm')}صورة</button>`}</div>
+  </div>
+  ${LIVE?`<div class="card cxc">${cp?`<div class="cxr">${ic('tag')}<div class="grow"><b class="num">${esc(cp.code)}</b><small>خصم ${money(cp.val)} من التوصيل</small></div><button class="btn sm ghost" data-act="cpn-x">شيل</button></div>`
+    :`<div class="cxr" style="align-items:flex-end"><div class="grow"><label class="fld" style="margin:0"><span>عندك كوبون؟</span><input class="inp" id="f-cpn" value="${esc(x.cin||'')}" maxlength="20" dir="ltr" autocomplete="off" style="text-transform:uppercase"></label></div><button class="btn sm pri" data-act="cpn-apply">طبّق</button></div>`}</div>`:''}`;
+}
+/* بيجمّع كل اللي هيتبعت مع الطلب */
+function cartPayload(){
+  cxSave();const x=cx(),fo=!!x.forO;
+  return{name:(x.name||me().n||'').trim()||me().n,note:(x.note||'').trim(),silent:!!x.silent,photo:x.photo||null,
+    forO:fo,fn:fo?(x.fn||'').trim():'',fp:fo?toLatin(x.fp||'').replace(/\s/g,''):'',cpn:x.cpn?x.cpn.code:null}
+}
+function cartPayErr(x){
+  if(x.forO&&(x.fn.length<2||!okPhone(x.fp)))return 'اكتب اسم المستلم ورقمه (١١ رقم)';
+  return ''
+}
+const orderBadges=o=>[
+  o.silent?`<span class="pill warn">${ic('mute','sm')}توصيل صامت: سيب الطلب عند الباب</span>`:'',
+  o.forO?`<span class="pill info">${ic('user','sm')}الطلب لشخص تاني: كلّم المستلم</span>`:'',
+  o.photo?`<button class="pill gold" data-act="ord-photo" data-id="${o.id}">${ic('camera','sm')}صورة من العميل</button>`:'',
+  o.cpn?`<span class="pill ok num">كوبون ${esc(o.cpn)}</span>`:'',
+  o.disc?`<span class="pill ok">خصم توصيل ${money(o.disc)}</span>`:''
+].filter(Boolean).join('');
+const orderBadgeRow=o=>{const b=orderBadges(o);return b?`<div class="obd">${b}</div>`:''};
+const itemTxt=i=>esc(i.n)+(i.q>1?' ×'+n(i.q):'')+(i.fr?` (منهم ${n(i.fr)} ببلاش)`:'');
+
+/* ---------- المحل: العروض ---------- */
+const ofTxt=(o,sh)=>{const p=sh&&sh.prods.find(x=>x.id===o.pid);
+  return o.k==='bundle'?`اشتري ${n(o.buy)} وخد ${n(o.get)}`:`${money(o.pr)}${p?' بدل '+money(p.b!=null?p.b:p.p):''}`};
+const OFK={day:'عرض اليوم',week:'عرض الأسبوع',bundle:'اشتري واكسب'};
+function offersCard(sh){
+  const L=(sh.offers||[]).filter(o=>o.end>nowTs());
+  return `<div class="h-sec"><h2>عروضي</h2><button class="btn sm pri" data-act="of-new">${ic('plus','sm')}عرض جديد</button></div>`+
+  (L.length?`<div class="list">${L.map(o=>`<div class="row"><div class="tile s">${ic(o.k==='bundle'?'gift':'tag')}</div><div class="grow"><div class="t">${esc(o.t||'')}</div><div class="m"><span>${OFK[o.k]} · ${ofTxt(o,sh)}</span><span>${cdSpan(o.end)}</span></div></div><button class="btn sm ghost" data-act="of-end" data-id="${o.id}">أنهي</button></div>`).join('')}</div>`
+  :`<div class="card"><div class="sm mute">مفيش عروض شغالة. اعمل سعر لليوم أو الأسبوع، أو "اشتري ٢ وخد ٣"، وهتظهر للعملاء في الرئيسية.</div></div>`);
+}
+function ofFields(){
+  const k=FM.ofk||'day';
+  if(k==='bundle')return `<div class="grid2"><label class="fld"><span>العميل يشتري</span><input class="inp" id="of-buy" type="number" inputmode="numeric" min="1" max="10" value="2"></label><label class="fld"><span>ويستلم</span><input class="inp" id="of-get" type="number" inputmode="numeric" min="2" max="24" value="3"></label></div><p class="xs mute" style="margin:-4px 0 12px">مثال: اشتري ٢ وخد ٣ يعني الواحد التالت ببلاش.</p>`;
+  return `<label class="fld"><span>سعر العرض (ج)</span><input class="inp" id="of-pr" type="number" inputmode="decimal" min="1"></label>${k==='week'?`<label class="fld"><span>مدة العرض</span><select class="inp" id="of-days">${[3,5,7,10,14].map(d=>`<option value="${d}" ${d===7?'selected':''}>${nof(d)} أيام</option>`).join('')}</select></label>`:`<p class="xs mute" style="margin:-4px 0 12px">بينتهي نص الليل النهارده.</p>`}`;
+}
+function offerSheet(){
+  const sh=shopBy(S.ui.shopId);
+  if(!sh||!sh.prods.length){toast('ضيف منتج الأول',true);return}
+  FM.ofk='day';
+  openSheet('عرض جديد',`<label class="fld"><span>المنتج</span><select class="inp" id="of-p">${sh.prods.map(p=>`<option value="${p.id}">${esc(p.n)} · ${money(p.b!=null?p.b:p.p)}</option>`).join('')}</select></label>
+  <div class="seg2 sm" id="of-k" role="group" style="margin-bottom:12px">${Object.keys(OFK).map(k=>`<button class="${k==='day'?'on':''}" data-act="of-kind" data-k="${k}">${OFK[k]}</button>`).join('')}</div>
+  <div id="of-f">${ofFields()}</div>
+  <label class="fld"><span>ملاحظة للعملاء (اختياري)</span><input class="inp" id="of-d" maxlength="100" autocomplete="off"></label>
+  <button class="btn pri blk" data-act="of-save">${ic('check')}انشر العرض</button>`);
+}
+const AO={
+  qnote:d=>{cxSave();const x=cx(),t=d.t||'';if(!t)return;if((x.note||'').includes(t))return;
+    x.note=((x.note||'').replace(/[\s،]+$/,'')+(x.note?'، ':'')+t).slice(0,150);const el=$('#f-note');if(el)el.value=x.note},
+  'cx-silent':()=>{cxSave();cx().silent=!cx().silent;render()},
+  'cx-for':()=>{cxSave();cx().forO=!cx().forO;render()},
+  'cx-photo':()=>camPick(f=>fitMax(f,LIVE?1000:560,LIVE?.72:.55).then(d=>{cxSave();cx().photo=d;render()}).catch(e=>toast(errAr(e),true))),
+  'cx-photo-x':()=>{cxSave();delete cx().photo;render()},
+  'cpn-apply':async()=>{cxSave();const T=cartTotals(),code=toLatin($('#f-cpn')?.value||'').trim().toUpperCase();
+    if(!code){toast('اكتب الكوبون',true);return}
+    try{const r=await rpc('coupon_check',{p_code:code,p_goods:T.goods});cx().cpn={code:r.code,val:+r.val,min:+r.min};cx().cin='';render();toast('الكوبون اتطبّق')}
+    catch(e){toast(errAr(e),true)}},
+  'cpn-x':()=>{cxSave();delete cx().cpn;render()},
+  'ord-photo':d=>{const o=ordBy(d.id);if(!o||!o.photo)return;openSheet('صورة من العميل',`<img class="phfull" src="${esc(o.photo)}" alt="صورة الطلب"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)}</div>`)},
+  'of-new':()=>offerSheet(),
+  'of-kind':d=>{FM.ofk=d.k;const f=$('#of-f');if(f)f.innerHTML=ofFields();$$('#of-k button').forEach(b=>b.classList.toggle('on',b.dataset.k===FM.ofk))},
+  'of-save':()=>{const sh=shopBy(S.ui.shopId),k=FM.ofk||'day',pid=val('of-p'),p=sh.prods.find(x=>x.id===pid);if(!p)return;
+    const base=p.b!=null?p.b:p.p,descr=val('of-d')||null;let pr=null,buy=null,get=null,days=null;
+    if(k==='bundle'){buy=Math.floor(+toLatin(val('of-buy')));get=Math.floor(+toLatin(val('of-get')));
+      if(!(buy>=1)||!(get>buy)||get>24){toast('الرقم التاني لازم يكون أكبر من الأول',true);return}}
+    else{pr=+toLatin(val('of-pr'));if(!(pr>0)||pr>=base){toast('سعر العرض لازم يكون أقل من '+money(base),true);return}
+      if(k==='week')days=+$('#of-days').value}
+    if((sh.offers||[]).filter(o=>o.end>nowTs()).length>=6){toast('وصلت للحد: ٦ عروض شغالة',true);return}
+    if(LIVE){lv(()=>rpc('shop_offer_save',{p_prod:pid,p_kind:k,p_price:pr,p_buy:buy,p_get:get,p_days:days,p_descr:descr}),'العرض اتنشر',closeSheet);return}
+    const e=new Date(nowTs());e.setHours(24,0,0,0);const end=k==='day'?+e:+e+((days||7)-1)*DAYMS;
+    sh.offers=(sh.offers||[]).filter(o=>!(o.pid===pid&&(o.k==='bundle')===(k==='bundle')));
+    sh.offers.push({id:'of'+Date.now().toString(36),k,t:p.n,d:descr,pid,pr,buy,get,end});save();closeSheet();render();toast('العرض اتنشر')},
+  'of-end':d=>{const sh=shopBy(S.ui.shopId);
+    confirmSheet('نوقّف العرض؟','العملاء هيرجعوا يشوفوا السعر العادي.','أيوه، أنهي',()=>{closeSheet();
+      if(LIVE){lv(()=>rpc('shop_offer_end',{p_id:d.id}),'العرض خلص');return}
+      sh.offers=(sh.offers||[]).filter(o=>o.id!==d.id);save();render();toast('العرض خلص')},true)},
 };
 /* ============ المالك ============ */
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
@@ -2347,6 +2514,7 @@ function poSheet(){
 }
 /* ============ العرض ============ */
 function render(top){
+  try{applyOffers();if(S.ui.userId&&S.ui.cart.shopId&&$('#f-note'))cxSave()}catch(e){}
   const view=$('#view'),keep=view.scrollTop,hs=[...view.querySelectorAll('.bn,.hs')].map(e=>e.scrollLeft),u=S.ui.userId&&userBy(S.ui.userId);
   if(!u){S.ui.userId=null;$('#who').style.display='none';$('#tabs').style.display='none';view.innerHTML=vLogin();$('#tabs').innerHTML='';view.scrollTop=0;tick();save();return}
   $('#who').style.display='';$('#tabs').style.display='';
@@ -2362,6 +2530,7 @@ function tick(){
   $$('[data-clock]').forEach(e=>e.textContent=tfm.format(t));
   $('#clk-mini').textContent=(S.off?'ساعة التجربة ':'الساعة ')+tfm.format(t);
   $$('[data-late]').forEach(e=>{e.hidden=t<+e.dataset.late});
+  $$('.cd').forEach(e=>{const l=leftTxt(+e.dataset.end);if(e.textContent!==l)e.textContent=l});
   $$('.timer').forEach(e=>{const left=+e.dataset.sla-(t-+e.dataset.t0)/60000;
     e.className='timer'+(left<0?' late':left<=2?' warn':'');e.textContent=left>=0?'باقي '+n(Math.ceil(left))+' د':'متأخر '+n(Math.ceil(-left))+' د'});
 }
@@ -2398,8 +2567,9 @@ const A={
  'order-send':()=>{const T=cartTotals();if(!T.L.length)return;const u=me();
    if(blocked(u)){toast('حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',true);return}
    if(!(u.addr&&u.addr.house&&u.addr.lm)){addrSheet('order');return}
-   if(!S.orders.some(o=>o.uid===u.id&&o.status==='delivered')&&T.total>S.cfg.firstCap){toast('أول طلب ليك لحد '+money(S.cfg.firstCap)+'. قلّل الطلب شوية، وبعد أول توصيلة بيتفتح الحد',true);return}
-   const o=newOrder({shopId:T.sh.id,placeId:u.addr.pid,addr:u.addr,lines:T.L.map(l=>[l.p.id,l.q]),name:($('#f-name')?.value||u.n).trim(),phone:u.ph,note:($('#f-note')?.value||'').trim(),uid:S.ui.userId});
+   if(!S.orders.some(o=>o.uid===u.id&&o.status==='delivered')&&T.goods+T.fee>S.cfg.firstCap){toast('أول طلب ليك لحد '+money(S.cfg.firstCap)+'. قلّل الطلب شوية، وبعد أول توصيلة بيتفتح الحد',true);return}
+   const X=cartPayload(),pe=cartPayErr(X);if(pe){toast(pe,true);return}
+   const o=newOrder({shopId:T.sh.id,placeId:u.addr.pid,addr:u.addr,lines:T.L.map(l=>[l.p.id,l.q]),name:X.forO?X.fn:(X.name||u.n),phone:X.forO?X.fp:u.ph,note:X.note,uid:S.ui.userId,silent:X.silent,photo:X.photo,forO:X.forO,disc:T.disc});
    S.ui.cart={shopId:null,items:{}};S.ui.tab.customer='orders';S.ui.openShop=null;render(true);toast('الطلب وصل للمحل. كود التسليم عندك تحت')},
  'order-cancel':d=>confirmSheet('نلغي الطلب؟','الطلب لسه ماتجهّزش، تقدر تلغيه من غير حاجة.','ألغي الطلب',()=>{closeSheet();cancelOrder(d.id);render();toast('الطلب اتلغى')},true),
  'shop-toggle':()=>{const s=shopBy(S.ui.shopId);s.open=!s.open;render()},
@@ -2460,7 +2630,7 @@ const A={
    if(!Object.keys(items).length){toast('المنتجات دي مش متاحة دلوقتي',true);return}
    S.ui.cart={shopId:x.id,items};S.ui.tab.customer='cart';S.ui.openShop=null;render(true);toast('اتضافت للسلة')}
 };
-Object.assign(A,A2,AI,AP);
+Object.assign(A,A2,AI,AP,AO);
 function poKeep(){if(!PO)return;PO.name=$('#po-name')?.value??PO.name;PO.phone=$('#po-phone')?.value??PO.phone}
 function poRestore(){if(PO.name)$('#po-name').value=PO.name;if(PO.phone)$('#po-phone').value=PO.phone}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();buzz(el.dataset.act);f(el.dataset,el)}});
@@ -2470,7 +2640,7 @@ document.addEventListener('change',e=>{
   else if(b==='shop'){S.ui.shopId=el.value;render()}
   else if(b==='cour'){S.ui.courId=el.value;render()}
   else if(b==='price'&&LIVE)livePrice(el);
-  else if(b==='price'){const p=shopBy(S.ui.shopId).prods.find(x=>x.id===el.dataset.id),v=parseFloat(el.value);if(v>=0){p.p=v;if(p.old&&v>=p.old)delete p.old;save();toast('اتغيّر السعر')}}
+  else if(b==='price'){const p=shopBy(S.ui.shopId).prods.find(x=>x.id===el.dataset.id),v=parseFloat(el.value);if(v>=0){if(p._ap){p.p=p.b;if(p.ob)p.old=p.ob;else delete p.old;p._ap=0}p.p=v;if(p.old&&v>=p.old)delete p.old;save();toast('اتغيّر السعر')}}
   else if(b==='cfg'){const v=parseFloat(el.value);if(!isNaN(v)&&v>=0){setP(S.cfg,el.dataset.path,v);if(LIVE)pushCfg();save();render()}}
   else if(b==='po-shop'){poKeep();PO.shop=el.value;PO.q={};poSheet();poRestore()}
   else if(b==='po-place'){poKeep();PO.place=el.value}
