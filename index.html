@@ -688,6 +688,42 @@ body.simple .btn{min-height:50px}
 .shp-m{margin:8px 0 2px;display:flex;flex-direction:column;gap:2px}.shp-m b{font-size:16px}
 .shp-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-inline-end:20px}
 .shp .shp-go{position:absolute;inset-inline-end:10px;top:50%;width:1.1em;height:1.1em;color:var(--mute);transform:translateY(-50%)}
+/* ===== rework: rider cards / owner orders / admin ===== */
+.shp{padding:0;cursor:default;overflow:hidden}
+.shp-b{display:block;width:100%;text-align:start;padding:13px 14px;font:inherit;color:inherit;cursor:pointer;position:relative;background:none}
+.shp-b:active{background:var(--line2)}
+.shp-b .shp-f{padding-inline-end:20px}
+.shp-c{padding:0 14px 12px}
+.shp-who{display:flex;flex-direction:column;gap:2px;margin:8px 0 2px}.shp-who b{font-size:16px}
+.shp-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.shp-st>div,.rdy-g>div{background:var(--line2);border-radius:10px;padding:6px 4px;text-align:center}
+.shp-st b,.rdy-g b{display:block;font-size:14px}.shp-st span,.rdy-g span{font-size:11px;color:var(--mute)}
+.rdy-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.rdy-p{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13.5px}.rdy-p .ic{flex:none;color:var(--gold-d)}
+.chd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.chd>div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 4px;text-align:center}
+.chd b{display:block;font-size:17px;font-family:var(--disp);line-height:1.2;color:var(--gold)}.chd span{font-size:11px;color:var(--on-d)}
+.dsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.dsum>div{background:var(--line2);border-radius:12px;padding:10px 4px;text-align:center}
+.dsum b{display:block;font-size:20px;font-family:var(--disp);line-height:1.2}.dsum span{font-size:11.5px;color:var(--mute)}
+.orow{display:block;width:calc(100% - 32px);text-align:start;font:inherit;color:inherit;cursor:pointer}
+.orow:active{background:var(--line2)}
+.srow{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:start;font:inherit;color:inherit;cursor:pointer}
+.srow .sn{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+.srow .sn span{font-size:12px;padding:2px 8px;border-radius:8px;background:var(--bg);color:var(--ink2)}
+.stg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.stg:last-child{border-bottom:0}
+.stg .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ok-d)}
+.stg.late .dot{background:var(--ox)}.stg.act .dot{background:var(--gold);box-shadow:0 0 0 4px var(--gold-l)}
+.stg .grow{min-width:0}.stg .t{font-weight:700;font-size:14px}.stg .m{font-size:12.5px;color:var(--mute)}
+.stg.late .m{color:var(--ox);font-weight:600}
+.cnt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.cnt4 .kpi b{font-size:21px}
+.rcard .rtop{display:flex;gap:12px;align-items:center}
+.rcard .rst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.rcard .rst>div{background:var(--line2);border-radius:10px;padding:6px 4px;text-align:center}
+.rcard .rst b{display:block;font-size:14px}.rcard .rst span{font-size:11px;color:var(--mute)}
+.chip.bad{background:var(--ox-l);color:var(--ox);border-color:var(--ox-l)}
 .prg{height:6px;border-radius:4px;background:var(--line2);overflow:hidden;margin-top:8px}.prg i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .4s}
 .shh .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .shh .grid3>div{background:var(--line2);border-radius:12px;padding:8px 4px;text-align:center}
@@ -937,7 +973,7 @@ const shopBy=id=>S.shops.find(s=>s.id===id), placeBy=id=>PLACES.find(p=>p.id===i
 
 /* ============ نموذج التكلفة والتسعير ============ */
 function costKm(vk){const v=S.cfg.veh[vk],f=v.kmL?(v.fuel||S.cfg.fuel)/v.kmL:0,o=v.oilKm?v.oilL*v.oilP/v.oilKm:0;return{f,o,t:f+o}}
-const payFor=(km,vk)=>r2(km*(S.cfg.round?2:1)*costKm(vk).t+S.cfg.margin);
+const payFor=(km,vk,mg)=>r2(km*(S.cfg.round?2:1)*costKm(vk).t+(mg>=0&&mg!=null?mg:S.cfg.margin));
 const feeFor=(km,vk)=>Math.max(S.cfg.minFee,Math.ceil(payFor(km,vk)+S.cfg.plat));
 const vehNeed=size=>size<=4?'bike':size<=10?'moto':'tuk';
 const slaPrep=o=>(S.cfg.sla[shopBy(o.shopId).cat]||10)+(o.busy||0);
@@ -965,7 +1001,7 @@ const handClosed=(day,cid)=>!!S.hand[day+'|'+cid];
 /* الأوردر اتقفل كاشه لو اتسلّم قبل آخر قفل كاش للمندوب في يومه (القفل ممكن يتكرر في اليوم) */
 const isClosed=o=>{const h=o.courierId&&o.t.delivered&&S.hand[dayKey(o.t.delivered)+'|'+o.courierId];return !!(h&&o.t.delivered<=h.at)};
 function cashInHand(cid){return S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!isClosed(o)&&!((o.pay==='vodafone_cash'||o.pay==='instapay')&&o.pok===true)).reduce((a,o)=>a+o.total,0)}
-const capOf=c=>c.tenure<S.cfg.capDays?S.cfg.capNew:S.cfg.capTrusted;
+const capOf=c=>c.cap>0?c.cap:(c.tenure<S.cfg.capDays?S.cfg.capNew:S.cfg.capTrusted);
 const etaCustOf=(km,veh)=>Math.max(5,Math.ceil(km*({bike:8,moto:3}[veh]||4))+4);
 function acceptOrder(id,cid,eta){
   const o=ordBy(id),c=courBy(cid);if(!o||o.status!=='ready'||o.courierId)return'مندوب تاني قبل الأوردر ده';
@@ -975,7 +1011,7 @@ function acceptOrder(id,cid,eta){
   const L=o.grp?S.orders.filter(x=>x.grp===o.grp&&['placed','ready'].includes(x.status)):[o];
   if(L.some(x=>x.courierId))return'مندوب تاني قبل الأوردر ده';
   if(L.some(x=>RANK[c.veh]<RANK[x.veh]))return'مركبتك مش مناسبة لحجم الأوردر ده';
-  L.forEach(x=>{x.courierId=cid;x.t.accept=nowTs();x.etaShop=eta;x.courierPay=payFor(x.km,c.veh)});save();return null;
+  L.forEach(x=>{x.courierId=cid;x.t.accept=nowTs();x.etaShop=eta;x.courierPay=payFor(x.km,c.veh,c.margin)});save();return null;
 }
 function unassign(o){o.courierId=null;delete o.t.accept;o.etaShop=null;o.courierPay=0;save()}
 const grpUn=(o,cid)=>(o.grp?S.orders.filter(x=>x.grp===o.grp&&x.courierId===cid&&['placed','ready'].includes(x.status)):[o]);
@@ -1052,7 +1088,7 @@ function handState(D){const t=nowTs(),cut=atTime(dayStartFromKey(D),21,30),late=
 function seed(){
   const real=Date.now(),mm=minsOfDay(real),off=(mm<9*60||mm>21*60+15)?atTime(real,13,0)-real:0,t=real+off,sod=startOfDay(t);
   S={v:1,off,seq:seq0,cfg:{...JSON.parse(JSON.stringify(CFG0)),xfer:{...CFG0.xfer,vcNo:'01000000000',ipNo:'baladna@instapay'}},shops:seedShops(t),cours:JSON.parse(JSON.stringify(COUR0)),orders:[],hand:{},cpay:{},shopPay:{},settles:[],
-     ui:{userId:null,cfgTab:'cost',role:'customer',tab:{customer:'home',shop:'home',courier:'work',owner:'today',},m2:1,shopId:'s1',courId:'c1',placeId:'p3',cat:'all',page:null,range:7,met:{},sort:'all',oAna:false,openShop:null,cart:{shopId:null,items:{}}}};
+     ui:{userId:null,cfgTab:'dash',role:'customer',tab:{customer:'home',shop:'home',courier:'work',owner:'today',},m2:1,shopId:'s1',courId:'c1',placeId:'p3',cat:'all',page:null,range:7,met:{},sort:'all',oAna:false,openShop:null,cart:{shopId:null,items:{}}}};
   S.users=seedUsers(t);
   const RT=[[287,61],[212,48],[329,75],[142,30],[168,38],[240,52],[96,22],[130,28],[150,34],[96,21],[0,0],[120,27]];S.shops.forEach((x,i)=>{x.rt=RT[i].slice();x.ver=x.id!=='s11';const a=SH_LM[x.id];x.addr={pid:a[0],house:'',floor:'',lm:a[1],lat:null,lng:null}});
   S.users.forEach(u=>{if(u.id==='u1')u.addr={pid:'p3',house:'٥',floor:'الدور التاني، شقة ٤',lm:'مسجد الرحمن',lat:null,lng:null}});
@@ -1180,7 +1216,7 @@ async function upImg(kind,dataUrl){
 }
 
 /* ---------- الحالة ---------- */
-const LV_UI0=()=>({userId:null,cfgTab:'cost',role:'customer',tab:{customer:'home',shop:'home',courier:'work',owner:'today'},m2:1,shopId:null,courId:null,placeId:'p3',cat:'all',page:null,range:7,met:{},sort:'all',oAna:false,openShop:null,cart:{shopId:null,items:{}},seen:1});
+const LV_UI0=()=>({userId:null,cfgTab:'dash',role:'customer',tab:{customer:'home',shop:'home',courier:'work',owner:'today'},m2:1,shopId:null,courId:null,placeId:'p3',cat:'all',page:null,range:7,met:{},sort:'all',oAna:false,openShop:null,cart:{shopId:null,items:{}},seen:1});
 function liveBlank(){
   const sv=lsGet(UI_KEY)||{},ui=LV_UI0();
   ['role','tab','cfgTab','placeId','cat','range','met','sort','oAna','snd','simple','fx'].forEach(k=>{if(sv[k]!==undefined)ui[k]=sv[k]});
@@ -1749,7 +1785,7 @@ const courPhone=c=>(c&&userBy(c.uid)||{}).ph||'';
 const hl=h=>h===0||h===24?'١٢ بالليل':h<12?n(h)+' ص':h===12?'١٢ ضهرًا':n(h-12)+' م';
 const hrsTxt=sh=>sh.hrs?`من ${hl(sh.hrs[0])} لحد ${hl(sh.hrs[1])}`:'';
 const returnsOf=u=>S.orders.filter(o=>o.uid===u.id&&o.status==='returned'&&o.fault==='customer').length;
-const blocked=u=>!u.ok&&returnsOf(u)>=3;
+const blocked=u=>!!u.bl||(!u.ok&&returnsOf(u)>=3);
 const courRt=c=>{if(LIVE)return c.rt&&c.rt[1]?Math.round(c.rt[0]/c.rt[1]*10)/10:0;const L=S.orders.filter(o=>o.courierId===c.id&&o.crate);return L.length?Math.round(L.reduce((a,o)=>a+o.crate,0)/L.length*10)/10:0};
 
 /* ============ تنبيه صوتي للأوردرات ============ */
@@ -3115,38 +3151,64 @@ const availShips=(c)=>{
   return S.orders.filter(o=>o.status==='ready'&&!o.courierId&&elig(o)).filter(o=>{const k=skey(o);if(seen[k])return false;seen[k]=1;return true});
 };
 
+/* ---------- ملخص اليوم للمندوب ---------- */
+function courToday(c){
+  const D=dayKey(nowTs()),ships=courShips(c),d=courierDay(c.id,D),h=heldSplit(c.id);
+  const recv=new Set(S.orders.filter(o=>o.courierId===c.id&&o.t.picked&&dayKey(o.t.picked)===D).map(skey));
+  const inprog=ships.reduce((a,s)=>a+s.L.reduce((x,o)=>x+(o.courierPay||0),0),0);
+  return{ships,held:ships.length,recv:recv.size,dlv:d.sh,avail:c.svc?availShips(c).length:0,earned:d.pay,expect:d.pay+inprog,cash:h.tot,d};
+}
+function courDayCard(c){
+  const t=courToday(c);
+  return `<div class="card"><b>ملخص يومك</b>
+  <div class="dsum"><div><b class="num">${n(t.held)}</b><span>شحنة معاك</span></div><div><b class="num">${n(t.recv)}</b><span>استلمت</span></div><div><b class="num">${n(t.dlv)}</b><span>سلّمت</span></div></div>
+  <div class="dsum"><div><b class="num">${n(t.avail)}</b><span>متاح دلوقتي</span></div><div><b class="num">${money(t.expect)}</b><span>أرباح متوقعة</span></div><div><b class="num">${money(t.cash)}</b><span>الفلوس معاك</span></div></div></div>`;
+}
+
 /* ---------- كارت الشحنة في القايمة ---------- */
 function shipCard(s){
   const {L,lead}=s,del=s.phase==='del',multi=!!lead.grp;
   const shops=[...new Set(L.map(o=>shopBy(o.shopId).n))];
-  const cash=L.reduce((a,o)=>a+o.total,0),items=L.reduce((a,o)=>a+itemN(o),0);
+  const cash=L.reduce((a,o)=>a+o.total,0),items=L.reduce((a,o)=>a+itemN(o),0),pay=L.reduce((a,o)=>a+(o.courierPay||0),0);
   const t0=del?(lead.t.out||lead.t.picked):lead.t.accept,sla=del?(lead.etaCust||slaDel(lead)):(lead.etaShop||10);
   const pl=!del&&multi?rtPlan(s):null,nsh=pl&&pl.stops[0]&&pl.stops[0].sh||shopBy(nextLeg(L).shopId);
-  const wh=del?esc(orderAddr(lead)):(pl?'الجاي: '+esc(nsh.n)+' · ':'')+esc(shopLine(nsh));
-  return `<button class="shp ${del?'del':'pk'}" data-act="ship-open" data-id="${s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}">
+  const who=del
+    ?`<div class="shp-who"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(lead))}</span></div>`
+    :`<div class="shp-who"><b>${ic('store','sm')} ${esc(nsh.n)}${multi?` <span class="xs mute">(المحل الجاي)</span>`:''}</b>${shopPhone(nsh)?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(shopPhone(nsh))}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(shopLine(nsh))}</span></div>`;
+  const contact=del?contactRow(lead.phone,lead.addr):`<div class="acts">${callB(shopPhone(nsh),'اتصل بالمحل')}${waB(shopPhone(nsh))}${mapB(nsh.addr)}</div>`;
+  return `<div class="shp ${del?'del':'pk'}"><button class="shp-b" data-act="ship-open" data-id="${s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}">
   <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span><b class="num shp-no">#${nof(trackNo(lead))}</b>${t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
-  <div class="shp-m"><b>${shops.map(esc).join(' + ')}</b><span class="sm mute">${multi?n(L.length)+' محلات · ':''}${n(items)} صنف${del&&lead.name?' · '+esc(lead.name):''}</span></div>
+  ${who}
+  <div class="shp-st"><div><b class="num">${n(items)}</b><span>صنف</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(lead))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>أجرك</span></div></div>
+  ${multi?`<div class="xs mute" style="margin-top:6px">${n(L.length)} محلات: ${shops.map(esc).join(' + ')}</div>`:''}
   ${!del&&multi?`<div class="prg"><i style="width:${Math.round(s.done/L.length*100)}%"></i></div><div class="xs mute">اتجمّع ${n(s.done)} من ${n(L.length)} محلات</div>`:''}
-  <div class="shp-f"><span class="sm mute">${ic('pin','sm')}${wh}</span><b class="num">${money(cash)}</b></div>${ic('go','shp-go')}</button>`;
+  ${ic('go','shp-go')}</button>
+  <div class="shp-c">${contact}</div></div>`;
 }
 
 /* ---------- هيدر المندوب: عدد الشحنات ---------- */
 function courHero(c,ships,cash,cap){
   const np=ships.filter(s=>s.phase==='pick').length,nd=ships.filter(s=>s.phase==='del').length,na=c.svc?availShips(c).length:0;
-  const pc=Math.min(100,cash/cap*100),r=courRt(c);
+  const pc=Math.min(100,cash/cap*100),r=courRt(c),t=courToday(c);
   return `<div class="card dark chero"><div class="chr1"><div class="tile">${ic(VEH[c.veh].ic)}</div><div class="grow"><b>${esc(c.n)}</b><div class="sm">${VEH[c.veh].n}${r?` · ${ic('star','sm')} ${n(r)}`:''}</div></div>
   <button class="toggle ${c.svc?'on':''}" data-act="svc-toggle" aria-label="في الخدمة" aria-pressed="${c.svc}"></button></div>
   <div class="chs">${c.svc?'في الخدمة':'مش في الخدمة'}</div>
   <div class="chn"><div><b class="num">${n(ships.length)}</b><span>شحنة معاك</span></div><div class="sp1"><b class="num">${n(np)}</b><span>استلام</span></div><div class="sp2"><b class="num">${n(nd)}</b><span>توصيل</span></div><div><b class="num">${n(na)}</b><span>متاح</span></div></div>
+  <div class="chd"><div><b class="num">${n(t.recv)}</b><span>استلمت النهارده</span></div><div><b class="num">${n(t.dlv)}</b><span>سلّمت النهارده</span></div><div><b class="num">${money(t.expect)}</b><span>أرباح متوقعة</span></div></div>
   <div class="chc"><div class="kv"><span class="sm">الفلوس اللي معاك</span><b class="num">${money(cash)} من ${money(cap)}</b></div><div class="bar ${pc>=100?'bad':pc>=70?'warn':''}"><i style="width:${pc}%"></i></div>${heldLine(c)}${pc>=100?`<div class="sm" style="color:#FFB4A8;margin-top:6px">وصلت للحد. سلّم اللي معاك قبل أي أوردر جديد.</div>`:''}</div></div>`;
 }
 
 /* ---------- كارت المتاح للقبول (بيدعم الشحنة المتعددة) ---------- */
 function readyShip(o,c,capHit){
-  const sh=shopBy(o.shopId),multi=!!o.grp,gn=o.gn||legsOf(o).length||1,pay=payFor(o.km,c.veh)*(multi?gn:1);
-  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}${multi?` <span class="pill gold">+ محلات تانية</span>`:''}</b><div class="sm mute">${esc(placeBy(o.placeId).n)} · ${n(o.km)} كم${multi?` · تتبّع ${nof(trackNo(o))}`:''}</div></div><div style="text-align:end"><b class="num" style="color:var(--palm-d)">${money(pay)}</b><div class="xs mute">أجرك</div></div></div>
-  ${multi?`<div class="note" style="margin:8px 0 0">${ic('box','sm')}<span>شحنة واحدة من ${n(gn)} محلات. لما تقبلها بتتسجّل عليك كلها، وتجمّعها من كل المحلات قبل التوصيل.</span></div>`:`<div class="kv" style="margin-top:8px"><span class="sm">هتحصّل كاش</span><b class="num">${money(o.total)}</b></div>`}
-  <div class="sm mute" style="margin-top:8px">${ic('pin','sm')} المحل: ${esc(shopLine(sh))}</div><div class="acts" style="margin-top:8px">${callB(shopPhone(sh),'اتصل بالمحل')}${mapB(sh.addr)}</div>
+  const sh=shopBy(o.shopId),multi=!!o.grp,L=legsOf(o),gn=o.gn||L.length||1,pay=payFor(o.km,c.veh,c.margin)*(multi?gn:1);
+  const items=L.reduce((a,x)=>a+itemN(x),0),cod=L.reduce((a,x)=>a+x.total,0),ep=isEpay(payV(o));
+  const sp=slaPrep(o),sd=o.etaCust||slaDel(o);
+  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}${multi?` <span class="pill gold">+ محلات تانية</span>`:''}</b><div class="sm mute">${multi?'تتبّع '+nof(trackNo(o))+' · ':''}${n(o.km)} كم</div></div><div style="text-align:end"><b class="num" style="color:var(--palm-d)">${money(pay)}</b><div class="xs mute">عمولتك</div></div></div>
+  <div class="rdy-p">${ic('store','sm')}<span><b>المحل:</b> ${esc(shopLine(sh))}</span></div>
+  <div class="rdy-p">${ic('pin','sm')}<span><b>العميل:</b> ${esc(placeBy(o.placeId).n)} · ${n(o.km)} كم من المحل</span></div>
+  <div class="rdy-g"><div><b class="num">${n(items)}</b><span>العدد</span></div><div><b class="num">${ep?'تحويل':money(cod)}</b><span>${ep?'من غير كاش':'كاش تحصّله'}</span></div><div><b class="num">${n(sp)}+${n(sd)}</b><span>ميعاد (د) تجهيز + توصيل</span></div><div><b class="num">${n(L.length)}</b><span>${multi?'محلات':'محل'}</span></div></div>
+  ${multi?`<div class="note" style="margin:8px 0 0">${ic('box','sm')}<span>شحنة واحدة من ${n(gn)} محلات. لما تقبلها بتتسجّل عليك كلها، وتجمّعها من كل المحلات قبل التوصيل.</span></div>`:''}
+  <div class="acts" style="margin-top:8px">${callB(shopPhone(sh),'اتصل بالمحل')}${waB(shopPhone(sh))}${mapB(sh.addr)}</div>
   <button class="btn pri blk" style="margin-top:8px" data-act="accept" data-id="${o.id}" ${capHit?'disabled':''}>${ic('check')}${multi?'اقبل الشحنة كلها':'اقبل الأوردر'}</button></div>`;
 }
 
@@ -3166,19 +3228,32 @@ function legCard(o,c,rk){
   <div class="acts" style="margin-top:8px">${callB(shopPhone(sh),'اتصل بالمحل')}${mapB(sh.addr)}</div>
   <div class="itls">${rows}</div>${act}</div>`;
 }
-function delivBlock(s){
-  const {L,lead}=s,multi=!!lead.grp,cash=L.reduce((a,o)=>a+o.total,0);
-  const sum=multi?`<div class="card"><div class="sm mute" style="margin-bottom:6px">اللي معاك في الشحنة</div>${L.map(o=>`<div class="kv"><span>${esc(shopBy(o.shopId).n)}</span><b>${n(itemN(o))} صنف</b></div>`).join('')}</div>`:`<div class="card"><div class="sm mute" style="margin-bottom:6px">اللي معاك في الشحنة</div>${lead.items.map(i=>`<div class="kv"><span>${esc(i.n)}</span><b>× ${n(i.q)}</b></div>`).join('')}</div>`;
-  const t0=lead.t.out||lead.t.picked;
-  return `<div class="card" style="border-color:var(--gold)"><div class="sg"><span class="pill ok">${ic('door','sm')}رايح للعميل</span>${timer(t0,lead.etaCust||slaDel(lead),'سلّم')}</div><b style="display:block;margin-top:8px">${esc(lead.name)}</b>
-  <div class="sm mute">${esc(placeBy(lead.placeId).n)} · ${n(lead.km)} كم</div>
+function shopsBlock(L){
+  return `<div class="h-sec"><h2>${L.length>1?'المحلات':'المحل'}</h2></div>`+L.map(o=>{const sh=shopBy(o.shopId),ph=shopPhone(sh);
+    return `<div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div>${ph?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(ph)}</div>`:''}</div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>`}).join('');
+}
+function custBlock(lead){
+  return `<div class="h-sec"><h2>العميل</h2></div><div class="card"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</div>`:''}
+  <div class="sm mute" style="margin-top:2px">${esc(placeBy(lead.placeId).n)} · ${n(lead.km)} كم</div>
   <div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(lead))}</b></div></div>
-  ${contactRow(lead.phone,lead.addr)}${dmap(lead,'courier')}${orderBadgeRow(lead)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}
+  ${contactRow(lead.phone,lead.addr)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}</div>`;
+}
+function itemsBlock(L){
+  const multi=L.length>1,cash=L.reduce((a,o)=>a+o.total,0);
+  return `<div class="h-sec"><h2>تفاصيل الأوردر</h2><small>${n(L.reduce((a,o)=>a+itemN(o),0))} صنف</small></div><div class="card">`+L.map(o=>`${multi?`<div class="sm mute" style="margin:6px 0 2px">${esc(shopBy(o.shopId).n)}</div>`:''}`+o.items.map(i=>`<div class="kv"><span><b class="num" dir="ltr">${n(i.q)}×</b> ${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b class="num">${money(i.p*(i.q-(i.fr||0)))}</b></div>`).join('')).join('')+
+  `<div class="kv"><span>رسوم التوصيل</span><b class="num">${money(L.reduce((a,o)=>a+(o.fee||0),0))}</b></div><div class="kv"><span><b>الإجمالي</b></span><b class="num">${money(cash)}</b></div></div>`;
+}
+function delivBlock(s){
+  const {L,lead}=s,v=payV(lead),t0=lead.t.out||lead.t.picked;
+  return shopsBlock(L)+custBlock(lead)+itemsBlock(L)+`<div class="h-sec"><h2>التسليم</h2></div>
+  <div class="card" style="border-color:var(--gold)"><div class="sg"><span class="pill ok">${ic('door','sm')}رايح للعميل</span>${timer(t0,lead.etaCust||slaDel(lead),'سلّم')}</div>
+  ${dmap(lead,'courier')}${orderBadgeRow(lead)}
+  <div class="kv" style="margin-top:8px"><span>طريقة الدفع</span><b>${PAYV[v].n}</b></div>
   ${epCourBlock(L,lead)}
   <div style="margin-top:10px">${photoRow(lead,'del','صوّر التسليم عند الباب')}</div>
   <label class="fld" style="margin:10px 0 8px"><span>كود التسليم من العميل</span><input class="inp code-in" id="code-${lead.id}" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off"></label>
   ${S.cfg.demoHint?`<div class="xs mute" style="margin:-4px 0 10px">للتجربة بس: الكود ${n(lead.code).replace(/[٬,]/g,'')}</div>`:''}
-  <div class="grid2"><button class="btn pri" data-act="deliver" data-id="${lead.id}">${ic('check')}سلّمت</button><button class="btn dng" data-act="ret" data-id="${lead.id}">ما اتسلّمش</button></div></div>${sum}`;
+  <div class="grid2"><button class="btn pri" data-act="deliver" data-id="${lead.id}">${ic('check')}سلّمت</button><button class="btn dng" data-act="ret" data-id="${lead.id}">ما اتسلّمش (السبب)</button></div></div>`;
 }
 function courShipPage(s,c){
   const {L,lead}=s,del=s.phase==='del',multi=!!lead.grp,items=L.reduce((a,o)=>a+itemN(o),0),cash=L.reduce((a,o)=>a+o.total,0),pay=L.reduce((a,o)=>a+(o.courierPay||0),0);
@@ -3193,7 +3268,7 @@ function courShipPage(s,c){
   const rel=rl&&s.done===0?`<button class="btn link" style="margin-top:6px" data-act="release" data-id="${rl.id}">الغي القبول</button>`:'';
   const pl=multi?rtPlan(s):null;
   const ord=pl?[...L].sort((a,b)=>(a.status==='picked')-(b.status==='picked')||(pl.idx[a.id]??99)-(pl.idx[b.id]??99)):L;
-  return top+(pl?rtCard(s,c):'')+ord.map(o=>legCard(o,c,pl&&pl.idx[o.id]!=null?{i:pl.idx[o.id]}:null)).join('')+(!multi&&lead.status==='ready'?dmap(lead,'courier'):multi&&!pl?dmap(nextLeg(L),'courier'):'')+go+rel;
+  return top+(pl?rtCard(s,c):'')+`<div class="h-sec"><h2>${multi?'الاستلام من المحلات':'الاستلام من المحل'}</h2></div>`+ord.map(o=>legCard(o,c,pl&&pl.idx[o.id]!=null?{i:pl.idx[o.id]}:null)).join('')+custBlock(lead)+(!multi&&lead.status==='ready'?dmap(lead,'courier'):multi&&!pl?dmap(nextLeg(L),'courier'):'')+go+rel;
 }
 
 /* ---------- إجراءات ---------- */
@@ -3609,7 +3684,7 @@ function grpRow(g,own){
 const grpSum=d=>`${n(d.sh)} ${d.sh>2?'شحنات':'شحنة'}${d.mu?` (منها ${n(d.mu)} متعددة المحلات)`:''} · ${n(d.L.length)} ${d.L.length>2?'أوردرات':'أوردر'}`;
 function courLedger(c){
   const D=dayKey(nowTs()),d=courierDay(c.id,D),hs=handState(D),h=heldSplit(c.id),cap=capOf(c),pc=Math.min(100,h.tot/cap*100);
-  return `<div class="h-sec"><h2>حسابي</h2></div>
+  return `<div class="h-sec"><h2>حسابي النهارده</h2></div>${courDayCard(c)}
   <div class="card dark"><small style="color:var(--on-d)">اللي معاك ولسه ما اتوردش</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(h.tot)}</div>
   <div class="sm" style="color:var(--on-d)">${h.n?`${n(h.n)} ${h.n>2?'شحنات':'شحنة'} · كاش ${money(h.cash)} · تحويل في انتظار المراجعة ${money(h.e)}`:'مفيش حاجة معاك دلوقتي'}</div>
   <div class="bar ${pc>=100?'bad':pc>=70?'warn':''}" style="margin-top:10px"><i style="width:${pc}%"></i></div><div class="xs" style="color:var(--on-d);margin-top:4px">الحد ${money(cap)}. لما توصله مش هتاخد شحنات جديدة لحد ما توردّ.</div></div>
@@ -3718,57 +3793,122 @@ function oToday(){
   <div class="note" style="margin-top:12px">${ic('bike')}<span>المناديب في الخدمة: <b>${n(svc)}</b> من ${n(S.cours.length)}. الهدف ٣ لـ ٤.</span></div>
   <div style="padding:0 16px"><button class="btn gold blk" data-act="po-open">${ic('phone')}أدخل أوردر جاي بالتليفون</button></div>`;
 }
+/* ---------- مراحل الأوردر والتأخير ---------- */
+const ASSIGN_SLA=5,DLBL={prep:'اتأخرنا في التحضير',wait:'اتأخرنا في إيجاد مندوب',pick:'اتأخرنا في الاستلام',del:'اتأخرنا في التوصيل'};
+const ORD_ST={placed:['warn','بيتجهّز'],ready:['info','جاهز'],picked:['gold','مع المندوب'],delivered:['ok','اتسلّم'],returned:['bad','رجع'],rejected:['bad','المحل اعتذر'],cancelled:['bad','اتلغى']};
+const LIVE_ST=['placed','ready','picked'];
+function ordStages(o){
+  const T=o.t,now=nowTs(),M=60000,fin=!LIVE_ST.includes(o.status),out=[];
+  const add=(k,label,who,a,b,sla,act)=>{if(!a)return;const e=b||(fin?null:now);if(!e)return;const d=Math.max(0,e-a);out.push({k,label,who,d,sla:sla*M,late:d-sla*M>=M,active:!b&&act})};
+  add('prep','التحضير','المحل',T.placed,T.ready||T.rejected||T.cancelled,slaPrep(o)+0.5,o.status==='placed');
+  add('wait','انتظار مندوب','مفيش مندوب قبل الأوردر',T.ready,T.accept,ASSIGN_SLA,o.status==='ready'&&!o.courierId);
+  add('pick','الاستلام من المحل','المندوب',T.accept,T.picked,(o.etaShop||10)+5,o.status==='ready'&&!!o.courierId);
+  add('del','التوصيل','المندوب',T.out||T.picked,T.delivered||T.returned,o.etaCust||slaDel(o),o.status==='picked');
+  return out;
+}
+function ordWhere(o){
+  const c=o.courierId&&courBy(o.courierId);
+  if(o.status==='placed')return 'عند المحل (بيجهّز)';
+  if(o.status==='ready')return c?`جاهز عند المحل والمندوب ${esc(c.n)} جاي ياخده`:'جاهز عند المحل ومستني مندوب';
+  if(o.status==='picked')return `مع المندوب ${c?esc(c.n):''}`;
+  return '';
+}
+const ordLate=o=>ordStages(o).filter(x=>x.late);
+const ordBad=o=>['returned','rejected','cancelled'].includes(o.status)||!!(o.cmp&&o.cmp.st==='open')||!!o.rel||ordLate(o).length>0;
+const isTodayO=o=>dayKey(o.t.placed)===dayKey(nowTs());
+function oRow(o,showShop){
+  const sh=shopBy(o.shopId),st=ORD_ST[o.status],late=ordLate(o),live=LIVE_ST.includes(o.status);
+  return `<button class="card orow" data-act="oo-open" data-id="${o.id}"><div class="sg"><b class="num">#${nof(trackNo(o))}</b>${pill(st[1],st[0])}${late.length?pill('متأخر','bad'):o.status==='delivered'?pill('في الميعاد','ok'):''}<span class="sm mute" style="margin-inline-start:auto">${tm(o.t.placed)}</span></div>
+  <div style="margin-top:6px"><b>${esc(o.name||'عميل')}</b><span class="sm mute"> · ${showShop?esc(sh.n)+' · ':''}${esc(placeBy(o.placeId).n)} · ${n(itemN(o))} صنف · ${money(o.total)}</span></div>
+  ${live?`<div class="sm" style="margin-top:4px">${ic('pin','sm')} ${ordWhere(o)}</div>`:''}
+  ${late.length?`<div class="tm">${late.map(x=>`<span class="late">${DLBL[x.k]} (+${dur(x.d-x.sla)})</span>`).join('')}</div>`:''}
+  ${o.status==='returned'||o.status==='rejected'||o.status==='cancelled'?`<div class="tm">${o.reason?`<span class="late">${esc(o.reason)}</span>`:''}</div>`:''}</button>`;
+}
+function oOrderPage(o){
+  const sh=shopBy(o.shopId),st=ORD_ST[o.status],c=o.courierId&&courBy(o.courierId),stg=ordStages(o),late=stg.filter(x=>x.late),ph=shopPhone(sh);
+  const L=legsOf(o);
+  return `<button class="back" data-act="oo-back">${ic('back')}رجوع</button>
+  <div class="card"><div class="sg"><b style="font-size:19px">شحنة رقم ${nof(trackNo(o))}</b>${pill(st[1],st[0])}</div>
+  <div class="sm mute" style="margin-top:4px">اتأكد ${tm(o.t.placed)}${o.source==='phone'?' · أوردر تليفون':''}</div>
+  ${LIVE_ST.includes(o.status)?`<div class="note" style="margin:10px 0 0">${ic('pin','sm')}<span>${ordWhere(o)}</span></div>`:''}
+  ${late.length?`<div class="note bad" style="margin:10px 0 0">${ic('alert','sm')}<span>${late.map(x=>DLBL[x.k]).join(' · ')}</span></div>`:(o.status==='delivered'?`<div class="note ok" style="margin:10px 0 0">${ic('check','sm')}<span>اتسلّم في الميعاد</span></div>`:'')}</div>
+  <div class="h-sec"><h2>الميعاد (SLA) والتأخير</h2></div>
+  <div class="card">${stg.length?stg.map(x=>`<div class="stg ${x.late?'late':''} ${x.active?'act':''}"><i class="dot"></i><div class="grow"><div class="t">${x.label}${x.active?' (دلوقتي)':''}</div><div class="m">${x.late?`اتأخر ${dur(x.d-x.sla)} عن الميعاد · `:''}المسؤول: ${x.who}</div></div><div style="text-align:end"><b class="num">${dur(x.d)}</b><div class="xs mute">من ${dur(x.sla)}</div></div></div>`).join(''):'<div class="sm mute">لسه مفيش مراحل اتسجّلت</div>'}</div>
+  <div class="h-sec"><h2>المحل</h2></div>
+  <div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>
+  <div class="h-sec"><h2>العميل</h2></div>
+  <div class="card"><b>${esc(o.name||'عميل')}</b>${o.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(o.phone)}</div>`:''}<div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b></div></div>${contactRow(o.phone,o.addr)}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}</div>
+  <div class="h-sec"><h2>تفاصيل الأوردر</h2><small>${n(itemN(o))} صنف</small></div>
+  <div class="card">${o.items.map(i=>`<div class="kv"><span><b class="num" dir="ltr">${n(i.q)}×</b> ${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b class="num">${money(i.p*(i.q-(i.fr||0)))}</b></div>`).join('')}
+  <div class="kv"><span>رسوم التوصيل</span><b class="num">${money(o.fee||0)}</b></div><div class="kv"><span><b>الإجمالي</b></span><b class="num">${money(o.total)}</b></div><div class="kv"><span>طريقة الدفع</span><b>${PAYV[payV(o)].n}</b></div>
+  ${o.status==='delivered'&&o.comm!=null?`<div class="kv"><span>عمولة بلدنا</span><b class="num">${money(o.comm)}</b></div>`:''}</div>
+  ${L.length>1?`<div class="note" style="margin:0 16px 12px">${ic('box','sm')}<span>شحنة من ${n(L.length)} محلات: ${L.map(x=>esc(shopBy(x.shopId).n)).join(' + ')}</span></div>`:''}
+  ${c?`<div class="h-sec"><h2>المندوب</h2></div><div class="card"><div class="sg"><div><b>${esc(c.n)}</b><div class="sm mute">${VEH[c.veh].n}</div></div></div><div class="acts" style="margin-top:8px">${callB((S.users.find(u=>u.courId===c.id)||{}).ph,'اتصل بالمندوب')}</div></div>`:''}
+  ${o.reason||o.rel||(o.cmp&&o.cmp.r)?`<div class="h-sec"><h2>مشاكل</h2></div><div class="card">${o.reason?`<div class="kv"><span>سبب</span><b>${esc(o.reason)}</b></div>`:''}${o.rel?`<div class="kv"><span>اعتذارات المندوبين</span><b>${n(o.rel.n)} · ${esc(o.rel.r)}</b></div>`:''}${o.cmp&&o.cmp.r?`<div class="kv"><span>شكوى العميل</span><b>${esc(o.cmp.r)}</b></div>`:''}</div>`:''}
+  ${phThumbs(o,['pick','del','ret','pay']).replace(/^/,'<div style="padding:0 16px 16px">')+(phThumbs(o,['pick','del','ret','pay'])?'</div>':'')}`;
+}
+function oShopsList(){
+  const rows=S.shops.map(sh=>{const td=S.orders.filter(o=>o.shopId===sh.id&&isTodayO(o)),dl=td.filter(o=>o.status==='delivered'),lv=td.filter(o=>LIVE_ST.includes(o.status)),bd=S.orders.filter(o=>o.shopId===sh.id&&ordBad(o)&&(LIVE_ST.includes(o.status)||isTodayO(o)));
+    return {sh,td,dl,lv,bd,tot:td.reduce((a,o)=>a+o.total,0),cod:td.filter(o=>!isEpay(payV(o))&&o.status!=='cancelled'&&o.status!=='rejected').reduce((a,o)=>a+o.total,0)}}).sort((a,b)=>b.td.length-a.td.length);
+  return `<div class="h-sec"><h2>المحلات</h2><small>${n(S.shops.length)} محل</small></div>`+(rows.length?rows.map(r=>`<button class="card srow" data-act="os-open" data-id="${r.sh.id}">${logo(r.sh,44)}<div style="flex:1;min-width:0"><b>${esc(r.sh.n)}</b>
+  <div class="sn"><span><b class="num">${n(r.td.length)}</b> أوردر النهارده</span><span>قيمتها <b class="num">${money(r.tot)}</b></span><span>كاش <b class="num">${money(r.cod)}</b></span></div>
+  <div class="sn">${r.lv.length?`<span>شغالة ${n(r.lv.length)}</span>`:''}${r.dl.length?`<span>اتسلّمت ${n(r.dl.length)}</span>`:''}${r.bd.length?`<span style="background:var(--ox-l);color:var(--ox)">مشاكل ${n(r.bd.length)}</span>`:''}</div></div>${ic('go','sm')}</button>`).join(''):empty('store','مفيش محلات'));
+}
 function oOrders(){
-  const f=S.ui.of||'all',L=S.orders.filter(o=>f==='all'||(f==='live'&&['placed','ready','picked'].includes(o.status))||(f==='done'&&o.status==='delivered')||(f==='bad'&&['returned','rejected','cancelled'].includes(o.status)));
-  const tabs=[['all','الكل'],['live','شغالة'],['done','اتسلّمت'],['bad','مشاكل']].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="of" data-k="${k}">${t}</button>`).join('');
-  return `<div class="h-sec"><h2>كل الأوردرات</h2><small>${n(L.length)}</small></div><div class="tabs2" style="margin-top:0">${tabs}</div><div style="height:12px"></div>`+(L.length?L.map(oCard).join(''):empty('receipt','مفيش أوردرات هنا')) ;
+  const U=S.ui,tabs=[['shops','المحلات'],['live','شغالة دلوقتي'],['bad','مشاكل ومتأخر']];
+  if(U.oOrd){const o=ordBy(U.oOrd);if(o)return oOrderPage(o);U.oOrd=null}
+  const bar=`<div class="tabs2" style="margin-top:12px">${tabs.map(([k,l])=>`<button class="${(U.oV||'shops')===k?'on':''}" data-act="ov" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const v=U.oV||'shops';
+  if(v==='live'){const L=S.orders.filter(o=>LIVE_ST.includes(o.status)),at=k=>L.filter(k);
+    const g=[['عند المحل',at(o=>o.status==='placed'||(o.status==='ready'&&!o.courierId))],['المندوب جاي للمحل',at(o=>o.status==='ready'&&!!o.courierId)],['مع المندوب',at(o=>o.status==='picked')]];
+    return bar+`<div class="h-sec"><h2>الأوردرات الشغالة</h2><small>${n(L.length)}</small></div>`+(L.length?g.map(([t,a])=>a.length?`<div class="sm mute" style="margin:6px 16px">${t} · ${n(a.length)}</div>`+a.map(o=>oRow(o,true)).join(''):'').join(''):empty('receipt','مفيش أوردرات شغالة دلوقتي'));
+  }
+  if(v==='bad'){const L=S.orders.filter(o=>ordBad(o)&&(LIVE_ST.includes(o.status)||isTodayO(o)||(o.cmp&&o.cmp.st==='open')));
+    return bar+`<div class="h-sec"><h2>مشاكل ومتأخر</h2><small>${n(L.length)}</small></div>`+(L.length?L.map(o=>oRow(o,true)).join(''):empty('check','مفيش أوردرات عليها مشاكل'));
+  }
+  if(U.oShop&&shopBy(U.oShop)){
+    const sh=shopBy(U.oShop),f=U.of||'all',A=S.orders.filter(o=>o.shopId===sh.id),
+      L=A.filter(o=>f==='all'||(f==='live'&&LIVE_ST.includes(o.status))||(f==='done'&&o.status==='delivered')||(f==='bad'&&ordBad(o))),
+      ft=[['all','الكل',A.length],['live','شغالة',A.filter(o=>LIVE_ST.includes(o.status)).length],['done','اتسلّمت',A.filter(o=>o.status==='delivered').length],['bad','مشاكل',A.filter(ordBad).length]].map(([k,t,c])=>`<button class="${f===k?'on':''}" data-act="of" data-k="${k}">${t} ${n(c)}</button>`).join('');
+    return `<button class="back" data-act="os-back">${ic('back')}المحلات</button><div class="card"><div class="sg">${logo(sh,44)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div></div>
+    <div class="dsum"><div><b class="num">${n(A.filter(isTodayO).length)}</b><span>أوردر النهارده</span></div><div><b class="num">${money(A.filter(isTodayO).reduce((a,o)=>a+o.total,0))}</b><span>قيمتها</span></div><div><b class="num">${n(A.length)}</b><span>كل الشحنات</span></div></div></div>
+    <div class="tabs2" style="margin-top:0">${ft}</div><div style="height:12px"></div>`+(L.length?L.map(o=>oRow(o,false)).join(''):empty('receipt','مفيش أوردرات هنا'));
+  }
+  return bar+oShopsList();
 }
-function oCard(o){
-  const sh=shopBy(o.shopId),p=slaPrep(o)*60000,d=slaDel(o)*60000,T=o.t;
-  const chips=[`<span>اتأكد ${tm(T.placed)}</span>`];
-  if(T.ready){const x=T.ready-T.placed;chips.push(`<span class="${x>p+30000?'late':'good'}">جهّز بعد ${dur(x)}</span>`)}
-  if(T.picked){chips.push(`<span>استلمه ${dur(T.picked-T.ready)} بعد الجاهز</span>`)}
-  if(T.delivered){const x=T.delivered-T.picked;chips.push(`<span class="${x>d?'late':'good'}">وصّل في ${dur(x)}</span>`)}
-  const stt={placed:['warn','بيتجهّز'],ready:['info','جاهز'],picked:['gold','مع المندوب'],delivered:['ok','اتسلّم'],returned:['bad','رجع'],rejected:['bad','المحل اعتذر'],cancelled:['bad','اتلغى']}[o.status];
-  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">طلب ${n(o.no)} · ${esc(placeBy(o.placeId).n)} · ${money(o.total)}</div></div>${pill(stt[1],stt[0])}</div>
-  <div class="tm">${chips.join('')}${o.source==='phone'?'<span>تليفون</span>':''}${o.courierId?`<span>${esc(courBy(o.courierId).n)}</span>`:''}${o.reason?`<span class="late">${esc(o.reason)}</span>`:''}${o.rel?`<span class="late">اعتذارات المندوبين: ${n(o.rel.n)} · ${esc(o.rel.r)}</span>`:''}</div>${phThumbs(o,['pick','del','ret'])}</div>`;
-}
-function oCash(){
-  const days=[...new Set(S.orders.filter(o=>o.status==='delivered'&&o.courierId).map(o=>dayKey(o.t.delivered)))].sort().reverse();
-  if(!days.length)return `<div style="padding-top:40px">${empty('cash','لسه مفيش كاش للمراجعة')}</div>`;
-  /* آخر يومين دايمًا، وأي يوم أقدم فيه كاش لسه ماتقفلش أو أجر ماتصرفش */
-  const info=D=>S.cours.map(c=>({c,d:courierDay(c.id,D)})).filter(x=>x.d.L.length);
-  const show=days.filter((D,i)=>i<2||info(D).some(x=>x.d.O.length||x.d.left>0));
-  return `<div class="h-sec"><h2>استلام الكاش</h2></div><div class="note">${ic('shield')}<span>انت اللي بتحدد وقت استلام الكاش من كل مندوب، وتقدر تقفله أكتر من مرة في اليوم. كل قفل بيتجمع على اللي قبله، وبعده بتعتمد أجره.</span></div>`+
-  show.map(D=>{
-    const rows=info(D),hs=handState(D);
-    return `<div class="h-sec" style="margin-top:8px"><h2 style="font-size:16px">${D===dayKey(nowTs())?'النهارده':D}</h2></div>`+rows.map(({c,d})=>{
-      const k=D+'|'+c.id,open=!!(S.ui.cdet&&S.ui.cdet[k]),dv=d.h?d.diff:0,hasNew=d.O.length>0;
-      const pl=d.h?pill(dv===0?'مظبوط':dv<0?'ناقص '+money(-dv):'زيادة '+money(dv),dv===0?'ok':'bad'):'';
-      const np=hasNew?pill('جديد '+money(d.oexp),hs==='ok'?'info':hs==='late'?'warn':'bad'):'';
-      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="sm mute">${grpSum(d)}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${np}${pl}</div></div>
-      ${d.h?`<div class="kv" style="margin-top:8px"><span>اتسلّم لحد دلوقتي (آخر قفل ${tm(d.h.at)})</span><b class="num">${money(d.h.amt)}</b></div><div class="kv"><span class="sm">كان المفروض</span><span class="sm num">${money(d.h.exp)}</span></div>`:''}
-      ${hasNew?`<div class="kv" style="margin-top:${d.h?'4':'8'}px"><span>${d.h?'جديد بعد آخر قفل':'المفروض يسلّم'}</span><b class="num">${money(d.oexp)}</b></div>${d.oe?`<div class="kv"><span class="sm">منه تحويل في انتظار المراجعة</span><span class="sm num">${money(d.oe)}</span></div>`:''}${d.oev?`<div class="kv"><span class="sm">اتأكد وتشال من عهدته</span><span class="sm num">${money(d.oev)}</span></div>`:''}${d.oe?`<div class="note warn" style="margin:6px 0">${ic('alert','sm')}<span>راجع التحويلات (تحت) قبل ما تقفل الكاش.</span></div>`:''}
-        <label class="fld" style="margin:8px 0"><span>الكاش اللي استلمته فعلًا دلوقتي</span><input class="inp" type="number" inputmode="decimal" id="hand-${D}-${c.id}" value="${d.oexp}"></label><button class="btn pri blk" data-act="hand" data-d="${D}" data-c="${c.id}">${ic('check')}${d.h?'اقفل الجديد':'اقفل الكاش'}</button>`:''}
-      ${d.h?`<div style="margin-top:10px">${d.left>0?`<div class="kv"><span>أجره عن اللي اتقفل</span><b class="num">${money(d.cPay)}</b></div>${dv<0?`<div class="kv"><span class="sm">ناقص الكاش يتخصم</span><span class="sm num">− ${money(-dv)}</span></div>`:''}${d.paid?`<div class="kv"><span class="sm">اتصرف قبل كده</span><span class="sm num">${money(d.paid)}</span></div>`:''}<button class="btn gold blk" style="margin-top:8px" data-act="cpay" data-d="${D}" data-c="${c.id}">اعتمد الأجر ${money(d.left)}</button>`:d.p?`<div class="kv"><span>أجره اتصرف ${tm(d.p.at)}</span><b class="num">${money(d.paid)}</b></div>`:''}${d.oPay>0?`<div class="xs mute" style="margin-top:6px">أجر ${money(d.oPay)} لشحنات لسه ماتقفلش كاشها.</div>`:''}</div>`:''}
-      <button class="btn ghost blk sm" style="margin-top:10px" data-act="cdet" data-k="${k}">${open?'اخفي':'اعرض'} تفاصيل الشحنات (${n(d.sh)})</button>
-      ${open?`<div class="list" style="margin-top:8px">${d.G.map(g=>grpRow(g,false)).join('')}<div class="kv" style="margin-top:8px"><b>الإجمالي</b><b class="num">تحصيل ${money(d.exp+d.ev)} · أجره ${money(d.pay)}</b></div></div>`:''}</div>`}).join('');
-  }).join('');
-}
-function stmtText(sh,st,D){return `كشف تسوية ${sh.n}\nلحد: ${D}\n`+st.pay.filter(o=>o.status==='delivered').map(o=>`طلب ${n(o.no)}: بضاعة ${money(o.goods)}${o.comm?` − عمولة ${money(o.comm)}`:''}`).join('\n')+`\nإجمالي البضاعة: ${money(st.goods)}\nالعمولة: ${money(st.comm)}\n${st.ret?`رسوم رجوع: ${money(st.ret)}\n`:''}الصافي: ${money(st.net)}`}
-function oSettle(){
-  const D=dayKey(nowTs());
-  return `<div class="h-sec"><h2>تسوية المحلات</h2><small>في أي وقت</small></div><div class="note">${ic('clock')}<span>انت اللي بتحدد تسوّي إمتى. الكشف بيجمع كل أوردرات المحل اللي لسه ماتدفعتش. أي أوردر جديد بعد التسوية بيروح للي بعدها.</span></div>`+
-  (S.shops.map(sh=>{
-    const st=shopStatement(sh.id);if(!st.pay.length)return'';
-    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${n(st.cnt)} أوردر${st.from?` · من ${dayKey(st.from)}`:''}</div></div><b class="num" style="font-size:18px;color:var(--palm-d)">${money(st.net)}</b></div>
-    <div class="kv" style="margin-top:8px"><span class="sm">بضاعة</span><span class="num">${money(st.goods)}</span></div><div class="kv"><span class="sm">عمولة ${st.pay.some(o=>o.comm)?'٥٪':'(فترة مجانية)'}</span><span class="num">− ${money(st.comm)}</span></div>${st.ret?`<div class="kv"><span class="sm">رسوم رجوع</span><span class="num">− ${money(st.ret)}</span></div>`:''}${st.held.length?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${n(st.held.length)} ${st.held.length>2?'أوردرات':'أوردر'} بضاعتها ${money(st.heldGoods)} فلوسها لسه ماوصلتناش (كاش عند المندوب أو تحويل بيتراجع). تقدر تسوّي دلوقتي أو تستنى.</span></div>`:''}
-    <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" data-act="copy-stmt" data-id="${sh.id}">${ic('copy','sm')}انسخ الكشف</button><button class="btn pri sm" data-act="pay-shop" data-id="${sh.id}">سجّل الدفع</button></div></div>`}).join('')||empty('wallet','مفيش حاجة للتسوية دلوقتي'))+stlOwnerList();
-}
-function cfgNum(path,label,suf='',step='any'){return `<label class="fld"><span>${label}</span><input class="inp" type="number" inputmode="decimal" step="${step}" min="0" value="${getP(S.cfg,path)}" data-bind="cfg" data-path="${path}">${suf?`<span class="xs mute" style="margin-top:3px">${suf}</span>`:''}</label>`}
 function oAdmin(){
-  const t=S.ui.cfgTab||'cost';
-  return `<div class="tabs2" style="margin-top:16px">${[['cost','التكلفة والأسعار'],['promo','الخصومات'],['map','الخريطة'],['users','المستخدمين']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="cfgtab" data-k="${k}">${l}</button>`).join('')}</div>`+(t==='users'?oUsers():t==='promo'?oPromo():t==='map'?oMap():oCfg());
+  const t=S.ui.cfgTab||'dash';
+  return `<div class="tabs2" style="margin-top:16px">${[['dash','لوحة التحكم'],['cost','الأسعار'],['promo','الخصومات'],['map','الخريطة'],['users','المستخدمين']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="cfgtab" data-k="${k}">${l}</button>`).join('')}</div>`+(t==='dash'?oDash():t==='users'?oUsers():t==='promo'?oPromo():t==='map'?oMap():oCfg());
+}
+function courCard(c){
+  const u=S.users.find(x=>x.courId===c.id),D=dayKey(nowTs()),d=courierDay(c.id,D),cash=cashInHand(c.id),cap=capOf(c),act=courShips(c).length;
+  return `<div class="card rcard"><div class="rtop">${u?avatar(u):`<div class="tile s">${ic(VEH[c.veh].ic)}</div>`}<div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="sm mute">${VEH[c.veh].n}${u?' · <span dir="ltr" style="unicode-bidi:isolate">'+esc(u.ph)+'</span>':''}</div></div>${pill(c.svc?'في الخدمة':'مش في الخدمة',c.svc?'ok':'')}</div>
+  <div class="rst"><div><b class="num">${n(act)}</b><span>شحنة معاه</span></div><div><b class="num">${n(d.sh)}</b><span>سلّم النهارده</span></div><div><b class="num">${money(cash)}</b><span>كاش معاه من ${money(cap)}</span></div></div>
+  <div class="sm mute" style="margin-top:8px">هامش الأجر ${money(c.margin>=0&&c.margin!=null?c.margin:S.cfg.margin)}${c.margin>=0&&c.margin!=null?' (خاص بيه)':''} · حد الكاش ${money(cap)}${c.cap>0?' (خاص بيه)':''}</div>
+  <div class="acts" style="margin-top:10px"><button class="btn pri sm" data-act="cr-edit" data-id="${c.id}">${ic('sliders','sm')}إدارة المندوب</button>${u&&u.ph?callB(u.ph,'اتصل'):''}${u&&u.ph?waB(u.ph):''}</div></div>`;
+}
+function custList(q){
+  const t=(q||'').trim().toLowerCase(),L=S.users.filter(u=>!t||(u.n||'').toLowerCase().includes(t)||String(u.ph||'').includes(t)).slice(0,40);
+  return L.map(u=>`<div class="card"><div style="display:flex;gap:12px;align-items:center">${avatar(u)}<div style="flex:1;min-width:0"><b>${esc(u.n)}</b><div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.ph||'')}</span> · ${n(S.orders.filter(o=>o.uid===u.id&&o.status==='delivered').length)} أوردر اتسلّم</div></div>
+  ${blocked(u)?pill(u.bl?'بلاك ليست':'موقوف','bad'):''}</div>
+  <div class="acts" style="margin-top:10px"><button class="btn ${u.bl?'ghost':'dng'} sm" data-act="u-bl" data-id="${u.id}">${ic('alert','sm')}${u.bl?'شيل من البلاك ليست':'حطه في البلاك ليست'}</button>${u.ph?callB(u.ph,'اتصل'):''}</div></div>`).join('')||empty('user','مفيش نتايج');
+}
+function oDash(){
+  const cust=S.users.length,bl=S.users.filter(blocked).length,svc=S.cours.filter(c=>c.svc).length,D=dayKey(nowTs()),td=S.orders.filter(isTodayO);
+  return `<div class="h-sec"><h2>التطبيق بالأرقام</h2></div>
+  <div class="cnt4"><div class="kpi"><small>عملاء</small><b class="num">${n(cust)}</b></div><div class="kpi"><small>محلات</small><b class="num">${n(S.shops.length)}</b></div><div class="kpi"><small>مناديب</small><b class="num">${n(S.cours.length)}</b></div><div class="kpi"><small>بلاك ليست</small><b class="num">${n(bl)}</b></div></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><small>مناديب في الخدمة</small><b class="num">${n(svc)}</b></div><div class="kpi"><small>أوردرات النهارده</small><b class="num">${n(td.length)}</b></div></div>
+  <div class="h-sec"><h2>المناديب</h2><small>${n(S.cours.length)}</small></div>${S.cours.map(courCard).join('')||empty('bike','مفيش مناديب')}
+  <div class="h-sec"><h2>العملاء</h2><small>${n(cust)}</small></div>
+  <div class="card" style="padding:10px"><input class="inp" id="cq-in" placeholder="ابحث بالاسم أو الرقم" value="${esc(S.ui.cq||'')}" autocomplete="off"></div><div id="cq-list">${custList(S.ui.cq)}</div>
+  <div class="h-sec"><h2>المحلات</h2><small>${n(S.shops.length)}</small></div>${S.shops.map(sh=>`<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,40)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${n(S.orders.filter(o=>o.shopId===sh.id&&isTodayO(o)).length)} أوردر النهارده · ${CATS[sh.cat]?CATS[sh.cat].n:''}</div></div><button class="chip ${sh.ver?'on':''}" data-act="ver-toggle" data-s="${sh.id}" aria-pressed="${!!sh.ver}">${ic('verified','sm')}موثّق</button></div></div>`).join('')}`;
+}
+function crSheet(id){
+  const c=courBy(id);if(!c)return;
+  openSheet('إدارة '+esc(c.n),`<div class="sm mute" style="margin-bottom:6px">المركبة</div><div class="chips wrap" style="padding:0 0 12px">${Object.keys(VEH).map(k=>`<button class="chip ${CR.veh===k?'on':''}" data-act="cr-veh" data-v="${k}" aria-pressed="${CR.veh===k}">${ic(VEH[k].ic,'sm')}${VEH[k].n}</button>`).join('')}</div>
+  <div class="grid2"><label class="fld"><span>هامش أجره للأوردر (ج)</span><input class="inp" id="cr-mg" inputmode="decimal" value="${CR.margin}" placeholder="${S.cfg.margin}"></label><label class="fld"><span>حد الكاش بتاعه (ج)</span><input class="inp" id="cr-cap" inputmode="decimal" value="${CR.cap}" placeholder="${capOf({...c,cap:0})}"></label></div>
+  <div class="xs mute" style="margin:-4px 0 12px">سيبهم فاضيين يبقى بالقيمة العامة (هامش ${S.cfg.margin} ج). التعديل بيمشي على الأوردرات الجديدة بس.</div>
+  <button class="btn pri blk" data-act="cr-save" data-id="${c.id}">${ic('check')}احفظ</button>`);
 }
 function oUsers(){
   const card=u=>{const c=u.courId?courBy(u.courId):null,sh=u.shopId?shopBy(u.shopId):null,rc=(r,on,label)=>`<button class="chip ${on?'on':''}" data-act="u-role" data-id="${u.id}" data-r="${r}" aria-pressed="${on}">${ic(ROLE_IC[r],'sm')}${label}</button>`,rt=returnsOf(u);
@@ -3803,6 +3943,7 @@ function oCfg(){
   ${LIVE?'':`  <div class="h-sec"><h2>التجربة</h2></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>أظهر كود التسليم للمندوب</b><div class="sm mute">للتجربة بس</div></span><button class="toggle ${c.demoHint?'on':''}" data-act="cfg-hint" aria-label="تلميح الكود"></button></div><div class="sp"></div><button class="btn dng blk" data-act="reset">${ic('refresh')}ابدأ التجربة من الأول</button></div>`}`;
 }
 /* طلب بالتليفون */
+let CR={};
 let PO=null;
 function poSheet(){
   if(!PO)PO={shop:S.shops[0].id,place:'p3',q:{}};const sh=shopBy(PO.shop);
@@ -3934,6 +4075,27 @@ const A={
    if(S.ui.cart.shopId!==x.id)parkCart();delete parked()[x.id];S.ui.cart={shopId:x.id,items};S.ui.tab.customer='cart';S.ui.openShop=null;render(true);toast('اتضافت للسلة')}
 };
 Object.assign(A,A2,AI,AP,AO,AM,AX,AQ,AMP,AMS,AST,AEP);
+/* ============ إجراءات الإدارة والمالك الجديدة ============ */
+const admRpc=async(fn,a)=>{try{return await rpc(fn,a)}catch(e){if(e.status===404||e.code==='PGRST202'){const x=new Error('missing_rpc');x.rpcName=fn;throw x}throw e}};
+ERR.missing_rpc='الخاصية دي محتاجة تحديث لقاعدة البيانات الأول';
+const AN={
+ 'ov':d=>{S.ui.oV=d.k;S.ui.oOrd=null;render(true)},
+ 'os-open':d=>{S.ui.oShop=d.id;S.ui.of='all';render(true);scrollTo(0,0)},
+ 'os-back':()=>{S.ui.oShop=null;render(true)},
+ 'oo-open':d=>{S.ui.oOrd=d.id;render(true);scrollTo(0,0)},
+ 'oo-back':()=>{S.ui.oOrd=null;render(true)},
+ 'u-bl':d=>{const u=userBy(d.id);if(!u)return;const on=!u.bl,go=()=>{if(LIVE)return lv(()=>admRpc('admin_set_blacklist',{p_user:u.id,p_on:on}),on?'اتحط في البلاك ليست':'اتشال من البلاك ليست');u.bl=on;save();render();toast(on?'اتحط في البلاك ليست':'اتشال من البلاك ليست')};
+   on?confirmSheet('بلاك ليست؟',esc(u.n)+' مش هيقدر يطلب أوردرات لحد ما تشيله.','حطه في البلاك ليست',()=>{closeSheet();go()},true):go()},
+ 'cr-edit':d=>{const c=courBy(d.id);if(!c)return;S.ui.crId=c.id;CR={veh:c.veh,margin:c.margin>=0&&c.margin!=null?c.margin:'',cap:c.cap>0?c.cap:''};crSheet(d.id)},
+ 'cr-veh':d=>{CR.margin=$('#cr-mg')?.value??CR.margin;CR.cap=$('#cr-cap')?.value??CR.cap;CR.veh=d.v;crSheet(S.ui.crId||d.id)},
+ 'cr-save':d=>{const c=courBy(d.id);if(!c)return;const mg=toLatin($('#cr-mg')?.value||'').trim(),cp=toLatin($('#cr-cap')?.value||'').trim();
+   const m=mg===''?null:parseFloat(mg),k=cp===''?null:parseFloat(cp);
+   if((m!=null&&!(m>=0))||(k!=null&&!(k>=0))){toast('اكتب أرقام صحيحة',true);return}
+   closeSheet();
+   if(LIVE){lv(()=>admRpc('admin_set_courier',{p_courier:c.id,p_veh:CR.veh,p_margin:m,p_cap:k}),'اتحفظت إعدادات '+c.n);return}
+   c.veh=CR.veh;c.margin=m;c.cap=k;save();render();toast('اتحفظت إعدادات '+c.n)},
+};
+Object.assign(A,AN);
 function poKeep(){if(!PO)return;PO.name=$('#po-name')?.value??PO.name;PO.phone=$('#po-phone')?.value??PO.phone}
 function poRestore(){if(PO.name)$('#po-name').value=PO.name;if(PO.phone)$('#po-phone').value=PO.phone}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();buzz(el.dataset.act);f(el.dataset,el)}});
@@ -3948,7 +4110,7 @@ document.addEventListener('change',e=>{
   else if(b==='po-shop'){poKeep();PO.shop=el.value;PO.q={};poSheet();poRestore()}
   else if(b==='po-place'){poKeep();PO.place=el.value}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q-in'&&S.ui.page){S.ui.page.q=e.target.value;$('#sr').innerHTML=searchRes(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.id==='cq-in'){S.ui.cq=e.target.value;const l=$('#cq-list');if(l)l.innerHTML=custList(S.ui.cq);return}if(e.target.id==='q-in'&&S.ui.page){S.ui.page.q=e.target.value;$('#sr').innerHTML=searchRes(e.target.value)}});
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-act="bar"]');if(el)A.bar(el.dataset,el)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('submit',e=>{if(e.target.dataset.form==='login'){e.preventDefault();doLogin()}});
