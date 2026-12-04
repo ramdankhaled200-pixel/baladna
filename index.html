@@ -710,6 +710,17 @@ body.simple .btn{min-height:50px}
 
 .strip.bad{background:#FBE4E0;color:#7A1B10;border-color:#E3A096}
 .strip.bad .ic{color:#B3261E}
+
+.rtc{border-color:var(--gold)}
+.rth{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rtn{margin:2px 0 8px}
+.rts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rts li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.rts li.nx{border-color:var(--gold);background:var(--gold-l)}
+.rts li>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:#16140E;color:var(--gold)}
+.rts li.end>i{background:var(--gold);color:#16140E}
+.rts small{display:block}
+.rtm{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -738,7 +749,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796379392';
+const BUILD='1796380090';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -2944,6 +2955,7 @@ function dmapIn(o,role){
 }
 const dmap=(o,role)=>`<div class="dmap" data-oid="${o.id}" data-role="${role}">${dmapIn(o,role)}</div>`;
 function mapRefresh(){
+  if(typeof rtRefresh==='function')rtRefresh();
   document.querySelectorAll('.dmap[data-oid]').forEach(e=>{
     const o=ordBy(e.dataset.oid);if(!o)return;
     const old=e.querySelector('.mpcv'),ox=old?+old.dataset.x:0,oy=old?+old.dataset.y:0;
@@ -3081,7 +3093,8 @@ function shipCard(s){
   const shops=[...new Set(L.map(o=>shopBy(o.shopId).n))];
   const cash=L.reduce((a,o)=>a+o.total,0),items=L.reduce((a,o)=>a+itemN(o),0);
   const t0=del?(lead.t.out||lead.t.picked):lead.t.accept,sla=del?(lead.etaCust||slaDel(lead)):(lead.etaShop||10);
-  const wh=del?esc(orderAddr(lead)):esc(shopLine(shopBy(nextLeg(L).shopId)));
+  const pl=!del&&multi?rtPlan(s):null,nsh=pl&&pl.stops[0]&&pl.stops[0].sh||shopBy(nextLeg(L).shopId);
+  const wh=del?esc(orderAddr(lead)):(pl?'الجاي: '+esc(nsh.n)+' · ':'')+esc(shopLine(nsh));
   return `<button class="shp ${del?'del':'pk'}" data-act="ship-open" data-id="${s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}">
   <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span><b class="num shp-no">#${nof(trackNo(lead))}</b>${t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
   <div class="shp-m"><b>${shops.map(esc).join(' + ')}</b><span class="sm mute">${multi?n(L.length)+' محلات · ':''}${n(items)} صنف${del&&lead.name?' · '+esc(lead.name):''}</span></div>
@@ -3110,7 +3123,7 @@ function readyShip(o,c,capHit){
 }
 
 /* ---------- صفحة تفاصيل الشحنة ---------- */
-function legCard(o,c){
+function legCard(o,c,rk){
   const sh=shopBy(o.shopId),dn=itemDone(o),miss=itemMiss(o),tot=o.items.length;
   const st=o.status==='picked'?pill('اتستلم '+tm(o.t.picked),'ok'):o.status==='ready'?pill('جاهز للاستلام','gold'):pill('بيتجهّز','warn');
   const rows=o.items.map((it,i)=>{const u=o.iph&&o.iph[i];
@@ -3121,7 +3134,7 @@ function legCard(o,c){
   if(o.status==='placed')act=`<div class="sm mute" style="margin-top:10px">${ic('clock','sm')} المحل لسه بيجهّز. هيوصلك إشعار لما يخلّص.</div>`;
   else if(o.status==='ready')act=`<div class="note ${miss>=0?'warn':'ok'}" style="margin:10px 0 0">${ic('camera','sm')}<span>${miss>=0?`لازم تصوّر كل صنف وانت بتستلمه. اتصوّر ${n(dn)} من ${n(tot)}.`:'كل الأصناف متصوّرة. تقدر تستلم.'}</span></div>
     <button class="btn pri blk" style="margin-top:10px" data-act="pickup" data-id="${o.id}">${miss>=0?ic('camera')+'صوّر الصنف '+n(miss+1)+' من '+n(tot):ic('box')+'استلمت من '+esc(sh.n)}</button>`;
-  return `<div class="card leg ${o.status}"><div class="sg">${logo(sh,40)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div>${st}</div>
+  return `<div class="card leg ${o.status}"><div class="sg">${logo(sh,40)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div>${rk&&o.status!=='picked'?`<span class="pill ${rk.i===0?'gold':''}">${rk.i===0?'المحل الجاي':'المحطة '+nof(rk.i+1)}</span>`:''}${st}</div>
   <div class="acts" style="margin-top:8px">${callB(shopPhone(sh),'اتصل بالمحل')}${mapB(sh.addr)}</div>
   <div class="itls">${rows}</div>${act}</div>`;
 }
@@ -3150,7 +3163,9 @@ function courShipPage(s,c){
   const rl=L.find(x=>x.status==='ready'&&x.courierId===c.id);
   const go=multi?`<div class="card" style="border-color:var(--gold)"><div class="sm" style="margin-bottom:8px">لما تجمّع كل الأصناف من كل المحلات، حوّل الشحنة لتوصيل.</div><button class="btn pri blk" data-act="ship-go" data-id="${lead.id}">${ic('door')}ابدأ التوصيل</button></div>`:'';
   const rel=rl&&s.done===0?`<button class="btn link" style="margin-top:6px" data-act="release" data-id="${rl.id}">الغي القبول</button>`:'';
-  return top+L.map(o=>legCard(o,c)).join('')+(!multi&&lead.status==='ready'?dmap(lead,'courier'):multi?dmap(nextLeg(L),'courier'):'')+go+rel;
+  const pl=multi?rtPlan(s):null;
+  const ord=pl?[...L].sort((a,b)=>(a.status==='picked')-(b.status==='picked')||(pl.idx[a.id]??99)-(pl.idx[b.id]??99)):L;
+  return top+(pl?rtCard(s,c):'')+ord.map(o=>legCard(o,c,pl&&pl.idx[o.id]!=null?{i:pl.idx[o.id]}:null)).join('')+(!multi&&lead.status==='ready'?dmap(lead,'courier'):multi&&!pl?dmap(nextLeg(L),'courier'):'')+go+rel;
 }
 
 /* ---------- إجراءات ---------- */
@@ -3383,6 +3398,76 @@ const AST={
       const x=stlBy(f.id);if(!x)return;const now=nowTs();if(x.sp||x.dis){toast(ERR.settle_locked,true);return}if(now>x.dl){toast(ERR.settle_closed,true);return}
       x.dis=now;x.act=now+STL_ACT;save();render();toast('بلّغنا الأونر')},true)},
 };
+/* ============ ترتيب محطات الاستلام للمندوب ============
+   من موقعه الحالي: يلمّ كل الأصناف بأقل مشوار، وآخر محل يكون أقرب ما يمكن للعميل. بيرسم الخط على شوارع القرية */
+const RT={last:{}};
+const rtD=(a,b)=>mpDist(a,b)*1000*1.25; /* متر تقريبي للمقارنة بين الترتيبات */
+function rtPerms(a){if(a.length<=1)return[a];const r=[];a.forEach((x,i)=>rtPerms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>r.push([x,...p])));return r}
+function rtPlan(s){
+  const lead=s.lead,rest=s.L.filter(o=>o.status!=='picked');
+  if(s.phase!=='pick'||!lead.grp||!rest.length)return null;
+  let cour=null,cust=null;const info=rest.map(o=>{const P=mpPts(o,'courier');if(P.cour&&!cour)cour=P.cour;if(P.cust&&!cust)cust=P.cust;return{o,sh:shopBy(o.shopId),p:P.shop}});
+  if(!cust){const P=mpPts(lead,'courier');cust=P.cust||null}
+  const known=info.filter(x=>x.p),unk=info.filter(x=>!x.p);
+  const cost=perm=>{let t=0,cur=cour;perm.forEach(x=>{if(cur)t+=rtD(cur,x.p);cur=x.p});if(cust&&cur)t+=rtD(cur,cust);return t};
+  let best=null,bc=Infinity;
+  rtPerms(known).forEach(pm=>{const c=cost(pm);if(c<bc-1){bc=c;best=pm}});
+  if(!best)best=known;
+  /* ثبات: لو الترتيب اللي فات لسه قريب من الأحسن (٨٪) منغيّرهوش كل ثانية */
+  const key=s.k,prev=RT.last[key];
+  if(prev&&known.length>1){const pm=prev.map(id=>known.find(x=>x.o.id===id)).filter(Boolean);if(pm.length===known.length&&cost(pm)<=bc*1.08)best=pm}
+  RT.last[key]=best.map(x=>x.o.id);
+  const stops=best.concat(unk);let cur=cour,total=0;
+  stops.forEach(x=>{x.d=cur&&x.p?rtD(cur,x.p):null;if(x.d!=null)total+=x.d;if(x.p)cur=x.p});
+  const dEnd=cust&&cur?rtD(cur,cust):null;if(dEnd!=null)total+=dEnd;
+  const idx={};stops.forEach((x,i)=>idx[x.o.id]=i);
+  return{s,stops,cour,cust,dEnd,total,idx,unk:unk.length};
+}
+function rtInner(pl,c){
+  const veh=c&&c.veh||'moto';
+  /* سلسلة النقط: المندوب ← المحلات بالترتيب ← العميل. الطول من شوارع القرية، ولو مفيش شارع بنقدّر */
+  const chain=[];
+  if(pl.cour)chain.push({p:pl.cour,k:'cour'});
+  pl.stops.forEach((x,i)=>{if(x.p)chain.push({p:x.p,k:'shop',i,x})});
+  if(pl.cust)chain.push({p:pl.cust,k:'cust'});
+  const lines=[],xs=[],ys=[];let total=0;
+  for(let i=1;i<chain.length;i++){
+    const a=mpXY(chain[i-1].p),b=mpXY(chain[i].p),R=mpRoute(a,b),pts=R?R.pts:[a,b],len=R?R.len:rtD(chain[i-1].p,chain[i].p);
+    chain[i].len=len;total+=len;lines.push({pts,act:i===1&&chain[0].k==='cour'});pts.forEach(q=>{xs.push(q[0]);ys.push(q[1])});
+  }
+  chain.forEach(q=>{if(q.k==='shop')q.x.len=q.len});
+  const endLen=chain.length&&chain[chain.length-1].k==='cust'?chain[chain.length-1].len:null;
+  const km=total/1000,eta=Math.max(1,Math.ceil(km/(MPS[veh]||15)*60));
+  const li=pl.stops.map((x,i)=>`<li class="${i===0?'nx':''}"><i>${nof(i+1)}</i><div class="grow"><b>${esc(x.sh?x.sh.n:'محل')}</b><small class="sm mute">${x.p?(x.len!=null?kmT(x.len/1000)+(i===0&&pl.cour?' منك':' من اللي قبله'):'موقعه محدد'):'موقع المحل مش محدد. اسأل عنه'}</small></div>${i===0?`<span class="pill gold">المحطة الجاية</span>`:''}</li>`).join('')
+    +`<li class="end"><i>${ic('home','sm')}</i><div class="grow"><b>العميل</b><small class="sm mute">${endLen!=null?kmT(endLen/1000)+' من آخر محل':'موقعه لسه مش محدد'}</small></div></li>`;
+  const pins=[],badges=[];
+  const add=(k,p,t,small)=>{const[x,y]=mpXY(p);pins.push({k,x,y,t,small});xs.push(x);ys.push(y);return[x,y]};
+  if(pl.cour)add('cour',pl.cour,'أنت',true);
+  pl.stops.forEach((x,i)=>{if(x.p)badges.push({q:add('shop',x.p,esc((x.sh?x.sh.n:'').slice(0,14))),i})});
+  if(pl.cust)add('cust',pl.cust,'العميل');
+  let svg='';
+  if(pins.length>=2){
+    const vb=mpView(xs,ys,500,340),px=vb[2]/340;
+    const bd=badges.map(b=>`<g transform="translate(${b.q[0]+px*15} ${-b.q[1]-px*15})"><circle r="${px*9}" fill="#F2B705" stroke="#16140E" stroke-width="${px*1.6}"/><text y="${px*4}" font-size="${px*12}" font-weight="700" text-anchor="middle" fill="#16140E">${nof(b.i+1)}</text></g>`).join('');
+    svg=mpScene('rt'+String(pl.s.k).replace(/\W/g,'').slice(0,8),vb,px,pins,lines,mpShow(),veh,bd);
+  }
+  const first=pl.stops[0]&&pl.stops[0].p,acts=[];
+  if(LIVE){
+    if(MPG.err==='denied')acts.push(`<button class="btn dng sm" data-act="map-help">${ic('alert','sm')}الموقع مقفول: الترتيب بيتحسب من غير موقعك</button>`);
+    else if(!MPG.me)acts.push(`<button class="btn pri sm" data-act="map-gps">${ic('locate','sm')}شغّل موقعي عشان الترتيب يبدأ منك</button>`);
+    if(first)acts.push(mpNav(first,'اتجاهات للمحطة الجاية'));
+  }
+  return `<div class="rth"><b>الطريق المقترح</b><span class="sm mute">${total>0?'حوالي '+kmT(km)+' · '+n(eta)+' د':''}</span></div>
+  <div class="xs mute rtn">من أقرب محل ليك لحد آخر محل قريب من العميل. تقدر تمشي بأي ترتيب تاني.</div>
+  <ol class="rts">${li}</ol>${svg?`<div class="dmap rtm">${svg}</div>`:''}${acts.length?`<div class="dma">${acts.join('')}</div>`:''}`;
+}
+const rtCard=(s,c)=>{const pl=rtPlan(s);return pl?`<div class="card rtc rmap" data-sk="${esc(s.k)}">${rtInner(pl,c)}</div>`:''};
+function rtRefresh(){
+  document.querySelectorAll('.rmap[data-sk]').forEach(e=>{
+    const c=courBy(S.ui.courId);if(!c)return;const s=courShips(c).find(x=>String(x.k)===e.dataset.sk);if(!s)return;
+    const pl=rtPlan(s);if(!pl)return;try{e.innerHTML=rtInner(pl,c)}catch(x){}
+  });
+}
 /* ============ المالك ============ */
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setP=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
