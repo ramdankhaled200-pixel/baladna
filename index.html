@@ -574,7 +574,7 @@ button.row[data-act]:active,.cartbar:active{transform:scale(.988)}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796295780';
+const BUILD='1796360340';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -687,7 +687,7 @@ const tile=(cat,s='')=>{const c=CATS[cat];return `<div class="tile ${s}" style="
 /* ============ الإعدادات الافتراضية (تقديرات، كلها قابلة للتعديل) ============ */
 const CFG0={
  fuel:20.75,
- veh:{ bike:{kmL:0,oilL:0,oilP:0,oilKm:1}, moto:{kmL:35,oilL:1,oilP:200,oilKm:2000}, tuk:{kmL:25,oilL:1.2,oilP:200,oilKm:2000} },
+ veh:{ bike:{kmL:0,oilL:0,oilP:0,oilKm:1}, moto:{kmL:45,oilL:1,oilP:200,oilKm:5000,fuel:22.25}, tuk:{kmL:25,oilL:1.6,oilP:200,oilKm:5000} },
  round:true, margin:10, plat:3, minFee:10,
  comm:0.05, commCap:10, freeDays:40, freeOrders:300, retFee:15,
  sla:{bread:10,food:10,grocery:10,pharmacy:5,butcher:7,chicken:7,veg:10,sweets:10}, slaDel:15, slaDelGrocery:20,
@@ -711,8 +711,10 @@ function seedShops(t){return [
  {id:'s12',n:'صيدلية الحياة',cat:'pharmacy',open:true,since:t-6*DAY,prior:15,prods:[mk('l1','مسكن للألم (شريط)',15),mk('l2','كمامات (١٠)',25),mk('l3','بلاستر جروح',18),mk('l4','كريم مرطب',55),mk('l5','قطرة عين مرطبة',40)]}
 ]}
 const PLACES=[
- {id:'p1',n:'جنب مسجد القرية',km:0.3},{id:'p2',n:'شارع المدرسة',km:0.6},{id:'p3',n:'الحي الغربي',km:0.9},
- {id:'p4',n:'الحي الشرقي',km:1.2},{id:'p5',n:'ناحية الترعة',km:1.6},{id:'p6',n:'طريق الأهرامات',km:2.1},{id:'p7',n:'العزبة الكبيرة',km:2.8}
+ {id:'p8',n:'السوق (الخضار)',km:0.06},{id:'p1',n:'كوبري الوسطاني (مسجد أبو بكر الصديق)',km:0.3},{id:'p9',n:'كوبري المأذون',km:0.54},
+ {id:'p2',n:'الكوبري الثالث',km:0.6},{id:'p10',n:'مطعم سقارة السياحي (مدخل القرية)',km:0.82},{id:'p3',n:'المعدية (المستوصف)',km:0.84},
+ {id:'p11',n:'معهد أبو صير (آخر القرية من فوق)',km:1},{id:'p4',n:'كوبري أبو عميرة (مدرسة سوزان)',km:1.17},{id:'p5',n:'معدية الآثار',km:1.59},
+ {id:'p6',n:'أقصى غرب القرية',km:1.71},{id:'p7',n:'مطعم فاروس',km:2.99},{id:'p12',n:'كوبري القنطره (آخر القرية من تحت)',km:3.17},{id:'p13',n:'أقصى شرق القرية',km:3.53}
 ];
 const COUR0=[
  {id:'c1',n:'أحمد',veh:'moto',tenure:40,svc:true},{id:'c2',n:'محمود',veh:'bike',tenure:40,svc:true},
@@ -742,7 +744,7 @@ const initial=nm=>[...String(nm).replace(/^(صاحب\s+|الحاج\s+|عم\s+|أ
 const shopBy=id=>S.shops.find(s=>s.id===id), placeBy=id=>PLACES.find(p=>p.id===id), courBy=id=>S.cours.find(c=>c.id===id), ordBy=id=>S.orders.find(o=>o.id===id);
 
 /* ============ نموذج التكلفة والتسعير ============ */
-function costKm(vk){const v=S.cfg.veh[vk],f=v.kmL?S.cfg.fuel/v.kmL:0,o=v.oilKm?v.oilL*v.oilP/v.oilKm:0;return{f,o,t:f+o}}
+function costKm(vk){const v=S.cfg.veh[vk],f=v.kmL?(v.fuel||S.cfg.fuel)/v.kmL:0,o=v.oilKm?v.oilL*v.oilP/v.oilKm:0;return{f,o,t:f+o}}
 const payFor=(km,vk)=>r2(km*(S.cfg.round?2:1)*costKm(vk).t+S.cfg.margin);
 const feeFor=(km,vk)=>Math.max(S.cfg.minFee,Math.ceil(payFor(km,vk)+S.cfg.plat));
 const vehNeed=size=>size<=4?'bike':size<=10?'moto':'tuk';
@@ -2258,13 +2260,13 @@ function oUsers(){
 }
 function oCfg(){
   const c=S.cfg;
-  const vcard=(k)=>{const v=c.veh[k],ck=costKm(k);return `<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[k].ic)}</div><div style="flex:1"><b>${VEH[k].n}</b><div class="sm mute">بنزين ${n(ck.f)} + زيت ${n(ck.o)}</div></div><b class="num" style="color:var(--palm-d);font-size:17px">${n(ck.t)} ج/كم</b></div>${k==='bike'?'<div class="sm mute">مفيش بنزين ولا زيت. الأجر هامش بس.</div>':`<div class="grid2">${cfgNum('veh.'+k+'.kmL','كم لكل لتر')}${cfgNum('veh.'+k+'.oilL','لترات الزيت')}${cfgNum('veh.'+k+'.oilP','سعر لتر الزيت (ج)')}${cfgNum('veh.'+k+'.oilKm','كم بين تغيير وتغيير')}</div>`}</div>`};
+  const vcard=(k)=>{const v=c.veh[k],ck=costKm(k);return `<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[k].ic)}</div><div style="flex:1"><b>${VEH[k].n}</b><div class="sm mute">بنزين ${n(ck.f)} + زيت ${n(ck.o)}</div></div><b class="num" style="color:var(--palm-d);font-size:17px">${n(ck.t)} ج/كم</b></div>${k==='bike'?'<div class="sm mute">مفيش بنزين ولا زيت. الأجر هامش بس.</div>':`<div class="grid2">${cfgNum('veh.'+k+'.kmL','كم لكل لتر')}${k==='moto'?cfgNum('veh.moto.fuel','سعر لتر بنزين ٩٢ (ج)'):''}${cfgNum('veh.'+k+'.oilL','لترات الزيت')}${cfgNum('veh.'+k+'.oilP','سعر لتر الزيت (ج)')}${cfgNum('veh.'+k+'.oilKm','كم بين تغيير وتغيير')}</div>`}</div>`};
   const tbl=PLACES.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${n(p.km)}</td>${['bike','moto','tuk'].map(v=>`<td class="num"><b>${n(feeFor(p.km,v))}</b><div class="xs mute">أجر ${n(payFor(p.km,v))}</div></td>`).join('')}</tr>`).join('');
-  return `<div class="h-sec"><h2>تكلفة الكيلو</h2></div><div class="note warn">${ic('alert')}<span>الأرقام دي تقدير من مصادر (استهلاك التوك توك من ٢٠ إلى ٣٠ كم/لتر، والموتوسيكل من ٣٠ إلى ٤٢ كم/لتر). بتتغير أول ما السواقين يقولوا الأرقام الحقيقية.</span></div>
+  return `<div class="h-sec"><h2>تكلفة الكيلو</h2></div><div class="note warn">${ic('alert')}<span>الأرقام من بحث ٣ ديسمبر ٢٠٢٦: الموتوسيكل ٤٥ كم/لتر بنزين ٩٢، والتوك توك ٢٥ كم/لتر بنزين ٨٠، والزيت كل ٥٠٠٠ كم حسب الكتيب. الصيانة والكاوتش مش محسوبين. بتتغير أول ما السواقين يقولوا الأرقام الحقيقية.</span></div>
   <div class="card">${cfgNum('fuel','سعر لتر بنزين ٨٠ (ج)','السعر الرسمي لحد آخر ديسمبر ٢٠٢٦')}</div>${['bike','moto','tuk'].map(vcard).join('')}
   <div class="h-sec"><h2>الأجر والرسوم</h2></div><div class="card"><div class="grid2">${cfgNum('margin','هامش المندوب للأوردر (ج)')}${cfgNum('plat','هامش بلدنا فوق الأجر (ج)')}${cfgNum('minFee','أقل رسوم توصيل (ج)')}</div>
   <div style="display:flex;justify-content:space-between;align-items:center"><span><b>المسافة رايح وجاي</b><div class="sm mute">المندوب بيرجع بعد التسليم</div></span><button class="toggle ${c.round?'on':''}" data-act="cfg-round" aria-label="رايح وجاي"></button></div></div>
-  <div class="h-sec"><h2>رسوم التوصيل بالمسافة</h2><small>أماكن تجريبية</small></div><div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>المكان</th><th>كم</th><th>عجلة</th><th>موتو</th><th>توك توك</th></tr>${tbl}</table></div>
+  <div class="h-sec"><h2>رسوم التوصيل بالمسافة</h2><small>مسافات أبو صير</small></div><div class="card" style="overflow-x:auto"><table class="tbl"><tr><th>المكان</th><th>كم</th><th>عجلة</th><th>موتو</th><th>توك توك</th></tr>${tbl}</table></div>
   <div class="h-sec"><h2>العمولة</h2></div><div class="card"><div class="grid2">${cfgNum('comm','نسبة العمولة (٠٫٠٥ = ٥٪)')}${cfgNum('commCap','سقف العمولة للشحنة (ج)','قيمة مؤقتة لحد ما تتكتب في العقد')}${cfgNum('freeDays','أيام مجانية')}${cfgNum('freeOrders','أوردرات مجانية للمحل')}${cfgNum('retFee','رسوم رجوع بسبب المحل (ج)')}</div></div>
   <div class="h-sec"><h2>مواعيد الخدمة (SLA)</h2></div><div class="card"><div class="grid2">${Object.entries(CATS).map(([k,v])=>cfgNum('sla.'+k,'تجهيز '+v.n+' (د)')).join('')}${cfgNum('slaDel','توصيل بعد الاستلام (د)')}${cfgNum('slaDelGrocery','توصيل البقالة (د)')}</div></div>
   <div class="h-sec"><h2>الكاش</h2></div><div class="card"><div class="grid2">${cfgNum('capNew','حد كاش المندوب الجديد (ج)')}${cfgNum('capTrusted','حد كاش المندوب الموثوق (ج)')}${cfgNum('capDays','أيام الحد الأقل')}</div></div>
