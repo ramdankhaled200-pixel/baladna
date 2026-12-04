@@ -293,8 +293,28 @@ button.row:active{background:#F1F3EC}
 .toggle{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .2s;flex:none}
 .toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .2s}
 .toggle.on{background:var(--palm)}.toggle.on::after{inset-inline-start:21px}
-.tabs2{display:flex;gap:4px;margin:12px 16px 4px;background:var(--line2);border-radius:13px;padding:3px}
-.tabs2 button{flex:1;padding:8px 6px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink2)}
+.shp.shpc .shp-nm{flex:1;min-width:0;font-size:16px}.shp.shpc .cmp-ad{margin:4px 0 0;line-height:1.5}.shp.shpc .cmp-go{display:inline-flex;transition:transform .2s}.shp.shpc.open .cmp-go{transform:rotate(-90deg)}.shp.shpc .cmp-x{padding:0 14px 12px}.shp.shpc .cmp-x .shp-st{margin:0 0 10px}
+.cfgnav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 16px 6px}.cfgnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--ink2);line-height:1.25;white-space:nowrap}.cfgnav button .ic{width:20px;height:20px}.cfgnav button.on{background:linear-gradient(150deg,#FFF1C4,#F2B705);color:#4A3608;border-color:#E0A800;box-shadow:0 2px 6px rgba(143,109,31,.3)}
+.orc .sg{justify-content:flex-start;gap:8px}
+.ono{font-size:17px;letter-spacing:.3px}.ono span{color:var(--gold);font-size:.72em;margin-inline-end:1px}
+.isr{display:flex;align-items:center;gap:12px;margin-top:8px}
+.isr>span.num{font-size:13px;color:var(--mute)}
+.isr>b.num{margin-inline-start:auto;font-size:15px;white-space:nowrap}
+.card .acts{margin-top:10px}
+.card>.acts:first-child{margin-top:0}
+.orc .orc-tm{margin-inline-start:auto;white-space:nowrap}
+.orc .orc-n{margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orc .orc-s{display:flex;align-items:center;gap:12px;margin-top:6px}
+.orc .orc-s span.num{font-size:13px;color:var(--mute)}
+.orc .orc-s b{margin-inline-start:auto;font-size:15px}
+.orc .orc-w{margin-top:6px}
+.orc .orc-go{display:inline-flex}
+.orc .tm{flex-direction:column;align-items:stretch;gap:6px;margin-top:8px}
+.orc .tm span{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;font-size:12px}
+.orc .tm span b{white-space:nowrap;font-size:12.5px}
+.hrc{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:128px;margin-top:14px;padding:0 2px}.hrc-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}.hrc-c i{display:block;width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#F6D77A,#D9A514);box-shadow:0 2px 5px rgba(143,109,31,.25)}.hrc-c i.pk{background:linear-gradient(180deg,#2A2418,#0E0C08);box-shadow:0 2px 8px rgba(0,0,0,.35)}.hrc-c i.z{background:var(--line);box-shadow:none}.hrc-c b{font-size:12px;font-weight:700;color:var(--ink2);min-height:14px}.hrc-c small{font-size:11.5px;color:var(--mute)}
+.tabs2{display:flex;gap:4px;margin:12px 16px 4px;background:var(--line2);border-radius:13px;padding:3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs2::-webkit-scrollbar{display:none}
+.tabs2 button{flex:1 0 auto;white-space:nowrap;line-height:1.3;padding:8px 12px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink2)}
 .tabs2 button.on{background:var(--paper);color:var(--palm-d);box-shadow:0 1px 3px rgba(14,42,45,.15)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
@@ -473,6 +493,7 @@ button.row:active{background:#F1F3EC}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .addrbox{display:flex;gap:8px;align-items:flex-start;background:var(--gold-l);border-radius:12px;padding:9px 11px;margin:8px 0 0;font-size:14px}
 .addrbox .ic{flex:none;color:var(--gold-d);width:1.2em;height:1.2em;margin-top:2px}
+.addrbox+.acts{margin-top:10px}
 .about{margin:10px 16px 0;color:var(--ink2);font-size:14px}
 .sinfo{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 16px 10px;font-size:13px;color:var(--ink2)}
 .sinfo span{display:inline-flex;align-items:center;gap:5px}
@@ -775,15 +796,33 @@ body.simple .btn{min-height:50px}
 .dsum b{display:block;font-size:20px;font-family:var(--disp);line-height:1.2}.dsum span{font-size:11.5px;color:var(--mute)}
 .orow{display:block;width:calc(100% - 32px);text-align:start;font:inherit;color:inherit;cursor:pointer}
 .orow:active{background:var(--line2)}
-.srow{display:flex;gap:12px;align-items:center;width:calc(100% - 32px);text-align:start;font:inherit;color:inherit;cursor:pointer}
-.srow .sn{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
-.srow .sn span{font-size:12px;padding:2px 8px;border-radius:8px;background:var(--bg);color:var(--ink2)}
+.srow{display:block;width:calc(100% - 32px);text-align:start;font:inherit;color:inherit;cursor:pointer}
+.srow .srow-t{display:flex;gap:12px;align-items:center}
+.srow .srow-n{font-size:17px}
+.strow{display:flex;margin-top:12px;background:var(--line2);border-radius:12px;padding:9px 0}
+.strow>div{flex:1;text-align:center;padding:0 4px}
+.strow>div+div{border-inline-start:1px solid var(--line)}
+.strow b{display:block;font-size:16px;font-family:var(--disp);line-height:1.25}
+.strow span{font-size:11px;color:var(--mute)}
+.strow.st2{background:none;padding:2px 0 0;margin-top:10px;border-radius:0}
+.strow.st2 b{font-size:14px}
+.strow.st2>div+div{border-inline-start:1px dashed var(--line)}
+.strow.st2 .bad b,.strow.st2 .bad span{color:var(--ox)}
 .stg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .stg:last-child{border-bottom:0}
 .stg .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ok-d)}
 .stg.late .dot{background:var(--ox)}.stg.act .dot{background:var(--gold);box-shadow:0 0 0 4px var(--gold-l)}
 .stg .grow{min-width:0}.stg .t{font-weight:700;font-size:14px}.stg .m{font-size:12.5px;color:var(--mute)}
 .stg.late .m{color:var(--ox);font-weight:600}
+.stg{position:relative}
+.stg:not(:last-child)::after{content:'';position:absolute;inset-inline-start:4.25px;top:calc(50% + 9px);height:calc(100% - 18px);width:1.5px;background:var(--line)}
+.stg .dot{position:relative;z-index:1}
+.stg .grow{flex:0 1 auto;min-width:0}
+.stg .stg-l{flex:1 0 14px;height:0;border-top:1.5px dashed var(--line);margin:0 2px;position:relative}
+.stg .stg-l::after{content:'';position:absolute;inset-inline-end:-1px;top:-3.25px;border-block:3.25px solid transparent;border-inline-start:5px solid var(--line)}
+.stg .stg-d{flex:none;min-width:80px;text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.stg .stg-d b{white-space:nowrap;font-size:15px;line-height:1.2}
+.stg .stg-d .xs{white-space:nowrap;line-height:1.2}
 .cnt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
 .cnt4 .kpi b{font-size:21px}
 .rcard .rtop{display:flex;gap:12px;align-items:center}
@@ -870,7 +909,7 @@ body.simple .btn{min-height:50px}
 </div>
 <script>/* qrcode-generator (MIT) */var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
 <script>
-const BUILD='1796405640';
+const BUILD='1796407491';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -881,6 +920,8 @@ const nf=new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2});
 const n=x=>nf.format(r2(x)).replace(/٫/g,'.');
 const money=x=>n(x)+' ج';
 const nof=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ono=(o,cls)=>'<b class="num ono'+(cls?' '+cls:'')+'"><span>#</span>'+nof(trackNo(o))+'</b>';
+const no2=x=>'<span class="ono" style="font-size:inherit"><span>#</span>'+nof(x)+'</span>';
 let tfm=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true});
 const tm=ts=>ts?tfm.format(ts):'—';
 const toLatin=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -1756,8 +1797,9 @@ function etaText(o){
 }
 function orderCard(o,mine=true){
   const sh=shopBy(o.shopId),active=['placed','ready','picked'].includes(o.status),cr=o.courierId&&o.status==='picked'?courBy(o.courierId):null;
-  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">طلب رقم ${nof(o.no)} · ${money(o.total)} ${payWord(o)}</div></div>${etaText(o)}</div>
-  <div class="sm mute" style="margin-top:8px">${o.items.map(itemTxt).join('، ')}</div>${orderBadgeRow(o)}
+  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(sh.n)}</b><div class="sm mute" style="margin-top:2px">طلب رقم <b class="num ono" style="font-size:13.5px"><span>#</span>${nof(o.no)}</b></div></div>${etaText(o)}</div>
+  <div class="isr"><span class="num">${n(itemN(o))} صنف</span><b class="num">${money(o.total)} <small class="mute" style="font-weight:400">${payWord(o)}</small></b></div>
+  <div class="sm mute" style="margin-top:6px">${o.items.map(itemTxt).join('، ')}</div>${orderBadgeRow(o)}
   ${active?stepper(o)+custPickRows(o)+(o.status==='ready'&&o.courierId?`<div class="sm mute" style="text-align:center;margin-top:6px">${esc(courBy(o.courierId).n)} رايح للمحل ${o.etaShop?'· خلال '+n(o.etaShop)+' د':''}</div>`:o.status==='picked'?`<div class="sm mute" style="text-align:center;margin-top:6px">وقت التوصيل بيتحسب من لحظة ما المندوب استلم</div>`:'')+dmap(o,'customer')+payBlock([o])+`<div class="acts" style="margin-top:10px">${callB(shopPhone(sh),'اتصل بالمحل')}${cr?callB(LIVE?o.cph:courPhone(cr),'اتصل بالمندوب'):''}${chBtn(o,'shop','شات المحل')}${o.courierId?chBtn(o,'courier','شات المندوب'):''}</div><div class="code">${ic('key')}<div><b>كود التسليم</b><div class="xs mute">قوله للمندوب بس لما يوصلك</div></div><div class="v num">${n(o.code).replace(/[٬,]/g,'')}</div></div>
   ${cancelBlock(o)}`:''}${active?'':phThumbs(o,['shop','del'])+orderAfter(o)}</div>`;
 }
@@ -2424,7 +2466,7 @@ function vShop(){
     body=shopMini(sh);
     if(tab==='orders'){
       const act=mineO.filter(o=>['placed','ready','picked'].includes(o.status)),done=mineO.filter(o=>o.status==='delivered'&&dayKey(o.t.delivered)===dayKey(nowTs())).length;
-      body+=`<div class="h-sec"><h2>الأوردرات</h2><small>اتسلّم النهارده: ${n(done)}</small></div>`+(act.length?act.map(o=>shopOrder(o,sh)).join(''):empty('box','مفيش أوردرات دلوقتي','<div class="sm">أول ما عميل يطلب هيظهر هنا ويرن التنبيه</div>'));
+      body+=`<div class="h-sec"><h2>الأوردرات</h2><small>اتسلّم النهارده: ${n(done)}</small></div>`+(act.length?act.map(o=>act.length>1?shopCompact(o,sh):shopOrder(o,sh)).join(''):empty('box','مفيش أوردرات دلوقتي','<div class="sm">أول ما عميل يطلب هيظهر هنا ويرن التنبيه</div>'));
     }else if(tab==='prods'){
       body+=`<div class="h-sec"><h2>المنتجات والأسعار</h2><button class="btn sm pri" data-act="prod-new">${ic('plus','sm')}أضف منتج</button></div>`+(sh.prods.length?`<div class="list">${sh.prods.map(p=>prodRow(p,sh)).join('')}</div><p class="xs mute" style="margin:8px 16px">اضغط على المنتج عشان تعدّل صورته أو تفاصيله أو تمسحه. السعر تغيّره من الخانة مباشرة.</p>`:`<div class="card">${empty('grid','لسه مفيش منتجات','<div class="sm">اضغط "أضف منتج" وابدأ.</div>')}</div>`);
     }else if(tab==='ana')body+=shopAna(sh);
@@ -2436,14 +2478,21 @@ function vShop(){
 function shopOrder(o,sh){
   const cr=o.courierId?courBy(o.courierId):null;
   const st={placed:['pill warn','جهّز الأوردر'],ready:['pill info',cr?'المندوب جاي':'مستني المندوب'],picked:['pill ok','مع '+(cr?cr.n:'')]}[o.status];
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>طلب رقم ${nof(o.no)}</b><span class="${st[0]}">${st[1]}</span></div>
-  <div class="sm mute" style="margin-top:2px">${esc(o.name)} · ${esc(placeBy(o.placeId).n)} ${o.source==='phone'?'· طلب تليفون':''}</div><div class="sm mute" style="margin-top:2px">${ic('pin','sm')} ${esc(orderAddr(o))}</div><div class="acts" style="margin-top:8px">${o.phone?callB(o.phone,'اتصل بالعميل')+waB(o.phone):''}${mapO(o)}${chBtn(o,'shop','شات العميل')}</div>
-  ${o.grp?`<div class="note" style="margin:8px 0 0">${ic('box','sm')}<span>جزء من شحنة رقم ${nof(trackNo(o))} من ${n(o.gn||legsOf(o).length)} محلات. المندوب هيجمّع من كذا محل.</span></div>`:''}${stepper(o)}${cr&&['ready','picked'].includes(o.status)?dmap(o,'shop'):''}
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>طلب رقم ${no2(o.no)}</b><span class="${st[0]}">${st[1]}</span></div>
+  <div class="sm mute" style="margin-top:2px">${esc(nof(o.name))} · ${esc(placeBy(o.placeId).n)} ${o.source==='phone'?'· طلب تليفون':''}</div><div class="sm mute" style="margin-top:2px">${ic('pin','sm')} ${esc(orderAddr(o))}</div><div class="acts" style="margin-top:8px">${o.phone?callB(o.phone,'اتصل بالعميل')+waB(o.phone):''}${mapO(o)}${chBtn(o,'shop','شات العميل')}</div>
+  ${o.grp?`<div class="note" style="margin:8px 0 0">${ic('box','sm')}<span>جزء من شحنة رقم ${no2(trackNo(o))} من ${n(o.gn||legsOf(o).length)} محلات. المندوب هيجمّع من كذا محل.</span></div>`:''}${stepper(o)}${cr&&['ready','picked'].includes(o.status)?dmap(o,'shop'):''}
   <div style="margin:10px 0">${o.items.map(i=>`<div class="kv"><span>${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b>× ${n(i.q)}</b></div>`).join('')}</div>${orderBadgeRow(o)}
   ${['placed','ready'].includes(o.status)?`<div style="margin:0 0 10px">${o.status==='placed'?phReq(o,'shop'):''}${photoRow(o,'shop','صوّر الأوردر قبل التسليم')}</div>`:''}
   ${o.note?`<div class="note warn" style="margin:0 0 10px">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}
   ${o.status==='placed'?`<div class="sm" style="margin-bottom:10px">الميعاد: ${n(slaPrep(o))} دقيقة من التأكيد. ${timer(o.t.placed,slaPrep(o))}</div><div class="grid2"><button class="btn pri" data-act="ready" data-id="${o.id}">${phOf(o,'shop')?ic('check')+'جاهز':ic('camera')+'صوّر وجاهز'}</button><button class="btn dng" data-act="reject" data-id="${o.id}">مش متاح</button></div>`
   :`${o.status==='ready'?(cr?`<div class="coming"><div class="ch">${ic(VEH[cr.veh].ic)}<div class="grow"><b>${esc(cr.n)} جاي لك</b><div class="sm mute">وعد يوصل خلال ${n(o.etaShop)} د</div></div>${timer(o.t.accept,o.etaShop,'وصوله')}</div><button class="btn dng blk sm late-btn" data-act="drop-courier" data-id="${o.id}" data-late="${o.t.accept+(o.etaShop+5)*60000}" hidden>المندوب اتأخر. شيله</button></div>`:`<div class="sm mute" style="margin:2px 0 8px">${ic('clock','sm')} الأوردر جاهز. مستنيين أي مندوب يقبله.</div>${relNote(o)}`):''}${phThumbs(o,['pick'])}<div class="tm"><span>اتأكد ${tm(o.t.placed)}</span><span>جهّز ${tm(o.t.ready)}</span>${o.t.accept?`<span>المندوب قبل ${tm(o.t.accept)}</span>`:''}${o.t.picked?`<span>استلمه ${tm(o.t.picked)}</span>`:''}</div>`}</div>`;
+}
+function shopCompact(o,sh){
+  const open=S.ui.soOpen===o.id,cr=o.courierId?courBy(o.courierId):null;
+  const st={placed:['warn','جهّز الأوردر'],ready:['info',cr?'المندوب جاي':'مستني المندوب'],picked:['ok','مع '+(cr?cr.n:'المندوب')]}[o.status]||['',''];
+  const hd=`<div class="card orc${open?' open':''}"><button class="orc-h" data-act="so-tog" data-id="${o.id}" aria-expanded="${open}"><div class="sg">${ono(o)}${pill(st[1],st[0])}${o.status==='placed'?timer(o.t.placed,slaPrep(o)):''}<span class="orc-go">${ic('go','go')}</span></div>
+  <div class="orc-s"><span class="num">${n(itemN(o))} صنف</span><b class="num">${money(o.total)}</b><span class="mute">${esc(nof(o.name||'عميل'))}</span></div></button></div>`;
+  return open?hd+shopOrder(o,sh):hd;
 }
 /* ---------- الإعلانات (واجهة بس، أرقام تجريبية، مفيش دفع) ---------- */
 const adc=()=>Object.assign({mode:'per_ad',perAd:50,monthly:300,bonusTrips:10,bonusAmt:50,fuelKm:2.5},LIVE?(S.adcDb||{}):(S.ui.adC||{}));
@@ -2546,7 +2595,7 @@ function vCourier(){
       (soon.length?`<div class="h-sec"><h2>بيتجهّز دلوقتي</h2><small>${n(soon.length)}</small></div><div class="list">${soon.map(o=>`<div class="row">${logo(shopBy(o.shopId),38)}<div class="grow"><div class="t">${esc(shopBy(o.shopId).n)}</div><div class="m"><span>${esc(placeBy(o.placeId).n)}</span><span>${n(o.km)} كم</span></div></div>${timer(o.t.placed,slaPrep(o))}</div>`).join('')}</div>`:'');
     }
   }else if(tab==='trip'){
-    body=dl.length?`<div class="h-sec"><h2>الرحلة</h2><small>${n(dl.length)}</small></div>`+dl.map(shipCard).join(''):empty('pin','مفيش رحلة دلوقتي','<div class="sm">لما تستلم أوردر من المحل بيظهر هنا</div>');
+    body=dl.length?`<div class="h-sec"><h2>الرحلة</h2><small>${n(dl.length)}</small></div>`+dl.map(dl.length>1?shipCompact:shipCard).join(''):empty('pin','مفيش رحلة دلوقتي','<div class="sm">لما تستلم أوردر من المحل بيظهر هنا</div>');
   }else if(tab==='cash'){
     body=courLedger(c);
   }else if(tab==='ana'){
@@ -2621,7 +2670,7 @@ const AP={
     else{releaseOrder(d.id,S.ui.courId,r);render();toast('اتلغى قبولك')}},
   photo:d=>camPick(f=>sendPhoto(d.id,d.k,f)),
   'photo-view':d=>{const o=ordBy(d.id),u=phOf(o,d.k);if(!u)return;
-    openSheet(PHL[d.k],`<img class="phfull" src="${esc(u)}" alt="${PHL[d.k]}"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)}</div>`)},
+    openSheet(PHL[d.k],`<img class="phfull" src="${esc(u)}" alt="${PHL[d.k]}"><div class="xs mute" style="margin-top:8px">طلب رقم ${no2(o.no)}</div>`)},
   'shop-cam':()=>{if(!shopBy(S.ui.shopId))return;
     camPick(f=>{const [w,h,q]=IMGS.prod;fitImg(f,w,h,q).then(d=>{prodSheet();FM.nw={prod:d};refreshPic('prod')}).catch(()=>toast('الصورة دي مش مدعومة. جرّب صورة تانية',true))})},
 };
@@ -2736,7 +2785,7 @@ const AO={
     try{const r=await rpc('coupon_check',{p_code:code,p_goods:T.goods});cx().cpn={code:r.code,val:+r.val,min:+r.min};cx().cin='';render();toast('الكوبون اتطبّق')}
     catch(e){toast(errAr(e),true)}},
   'cpn-x':()=>{cxSave();delete cx().cpn;render()},
-  'ord-photo':d=>{const o=ordBy(d.id);if(!o||!o.photo)return;openSheet('صورة من العميل',`<img class="phfull" src="${esc(o.photo)}" alt="صورة الطلب"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)}</div>`)},
+  'ord-photo':d=>{const o=ordBy(d.id);if(!o||!o.photo)return;openSheet('صورة من العميل',`<img class="phfull" src="${esc(o.photo)}" alt="صورة الطلب"><div class="xs mute" style="margin-top:8px">طلب رقم ${no2(o.no)}</div>`)},
   'of-new':()=>offerSheet(),
   'of-kind':d=>{FM.ofk=d.k;const f=$('#of-f');if(f)f.innerHTML=ofFields();$$('#of-k button').forEach(b=>b.classList.toggle('on',b.dataset.k===FM.ofk))},
   'of-save':()=>{const sh=shopBy(S.ui.shopId),k=FM.ofk||'day',pid=val('of-p'),p=sh.prods.find(x=>x.id===pid);if(!p)return;
@@ -2849,7 +2898,7 @@ const cmpPhotoBtn=o=>o.cmp&&o.cmp.ph?`<button class="pill gold" style="margin-to
 /* ---------- فواتير ---------- */
 const dtf=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
 function invText(o){
-  const sh=shopBy(o.shopId),L=[`فاتورة بلدنا · طلب رقم ${nof(o.no)}`,sh.n,dtf.format(o.t.delivered||o.t.placed),''];
+  const sh=shopBy(o.shopId),L=[`فاتورة بلدنا · طلب رقم #${nof(o.no)}`,sh.n,dtf.format(o.t.delivered||o.t.placed),''];
   o.items.forEach(i=>L.push('• '+i.n+(i.q>1?' ×'+n(i.q):'')+(i.fr?' (منهم '+n(i.fr)+' ببلاش)':'')+' — '+money(i.p*(i.q-(i.fr||0)))));
   L.push('','المنتجات: '+money(o.goods),'التوصيل: '+money(o.fee+(o.disc||0)));if(o.disc)L.push('خصم: −'+money(o.disc));L.push('الإجمالي (كاش): '+money(o.total));
   return L.join('\n');
@@ -2909,7 +2958,7 @@ const AX={
   'cart-switch':d=>{switchCart(d.id);S.ui.tab.customer='cart';save();render(true)},
   'cph-add':()=>camPick(f=>fitMax(f,LIVE?1000:560,LIVE?.72:.55).then(d=>{FM.cph=d;const e=$('#cph');if(e)e.innerHTML=cphRow()}).catch(e=>toast(errAr(e),true))),
   'cph-x':()=>{FM.cph=null;const e=$('#cph');if(e)e.innerHTML=cphRow()},
-  'cmp-photo':d=>{const o=ordBy(d.id);if(!o||!o.cmp||!o.cmp.ph)return;openSheet('صورة المشكلة',`<img class="phfull" src="${esc(o.cmp.ph)}" alt="صورة المشكلة"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)}</div>`)},
+  'cmp-photo':d=>{const o=ordBy(d.id);if(!o||!o.cmp||!o.cmp.ph)return;openSheet('صورة المشكلة',`<img class="phfull" src="${esc(o.cmp.ph)}" alt="صورة المشكلة"><div class="xs mute" style="margin-top:8px">طلب رقم ${no2(o.no)}</div>`)},
   'inv-list':()=>invList(),'inv-open':d=>invSheet(d.id),
   'inv-share':d=>{const o=ordBy(d.id);if(o)shareTxt(invText(o))},
   'inv-copy':d=>{const o=ordBy(d.id);if(!o)return;try{navigator.clipboard.writeText(invText(o)).then(()=>toast('اتنسخت الفاتورة'),()=>toast('مقدرناش ننسخ',true))}catch(e){toast('مقدرناش ننسخ',true)}},
@@ -3142,7 +3191,7 @@ function mpScene(id,vb,px,pins,lines,base,veh,extra){
   lines.forEach(l=>{const d='M'+l.pts.map(q=>q[0]+' '+(-q[1])).join('L');
     s+=l.act?`<path d="${d}" class="mpl-c" stroke-width="${px*(l.bold?13:8)}"/><path d="${d}" class="mpl-a" stroke-width="${px*(l.bold?8:4.6)}"/>`:`<path d="${d}" class="mpl-d" stroke-width="${px*2.6}" stroke-dasharray="${px*7} ${px*6}"/>`});
   pins.forEach(p=>{s+=mpPin(p.k,p.x,p.y,px,veh,p.small)});
-  pins.forEach(p=>{if(p.t)s+=mpTx(p.x,p.y-px*(p.small?18:(p.k==='cour'?31:24)),p.t,px)});
+  pins.forEach(p=>{if(p.t)s+=mpTx(p.x+(p.lx||0),p.y-px*(p.small?18:(p.k==='cour'?31:24)),p.t,px)});
   const cand=[50,100,200,500,1000,2000],L=cand.filter(m=>m<=w*.28).pop()||50,bx=x0+px*12,by=y0+h-px*12;
   s+=`<path d="M${bx} ${by}h${L}" class="mpsc" stroke-width="${px*3}"/><text x="${bx+L/2}" y="${by-px*6}" font-size="${px*10}" class="mpt" text-anchor="middle">${L>=1000?n(L/1000)+' كم':n(L)+' م'}</text>`;
   s+=`<g transform="translate(${x0+w-px*16} ${y0+px*22})"><path d="M0 ${-px*10}L${px*5} ${px*4}L0 ${px*1}L${-px*5} ${px*4}Z" fill="#16140E"/><text y="${px*16}" font-size="${px*10}" text-anchor="middle" class="mpt">ش</text></g>`;
@@ -3191,7 +3240,10 @@ function dmapIn(o,role){
   if(xy('cour')&&tgt){const b=xy(st==='ready'?'shop':'cust');if(b){const pts=R1?R1.pts:[xy('cour'),b];lines.push({pts,act:1,bold:near});pts.forEach(q=>{xs.push(q[0]);ys.push(q[1])})}}
   let svg='';
   if(pins.length){
-    const vb=near?mpView(xs,ys,230,155):mpView(xs,ys,500,340),px=vb[2]/340;
+    const cu0=xy('cust'),cr0=xy('cour'),far=near&&cu0&&cr0&&Math.hypot(cr0[0]-cu0[0],cr0[1]-cu0[1])>900;
+    const vb=far?mpView([cu0[0]],[cu0[1]],700,470):near?mpView(xs,ys,230,155):mpView(xs,ys,500,340),px=vb[2]/340;
+    if(far){const cp=pins.find(q=>q.k==='cour'),dx=cr0[0]-cu0[0],dy=-(cr0[1]-cu0[1]),m=px*34,t=Math.min((vb[2]/2-m)/(Math.abs(dx)||1e-6),(vb[3]/2-m)/(Math.abs(dy)||1e-6)),ccx=vb[0]+vb[2]/2,ccy=vb[1]+vb[3]/2;cp.x=ccx+dx*t;cp.y=-(ccy+dy*t);cp.t=eta!=null?'حوالي '+n(eta)+' د':'المندوب'}
+    if(near){const c=pins.find(q=>q.k==='cour'),u=pins.find(q=>q.k==='cust');if(c&&u){if(!far)c.lx=(u.x>=c.x?-1:1)*px*56;u.lx=(c.x>=u.x?-1:1)*px*44}}
     const uid='mc'+String(o.id).replace(/\W/g,'').slice(0,8)+role[0];
     svg=mpScene(uid,vb,px,pins,lines,base,veh,'');
   }
@@ -3349,6 +3401,16 @@ function courDayCard(c){
 }
 
 /* ---------- كارت الشحنة في القايمة ---------- */
+function shipCompact(s){
+  const {L,lead}=s,open=S.ui.cOpen===s.k;
+  const cash=L.reduce((a,o)=>a+o.total,0),items=L.reduce((a,o)=>a+itemN(o),0),pay=L.reduce((a,o)=>a+(o.courierPay||0),0);
+  const t0=lead.t.out||lead.t.picked,sla=lead.etaCust||slaDel(lead);
+  return `<div class="shp del shpc${open?' open':''}"><button class="shp-b" data-act="ship-tog" data-id="${s.k}" aria-expanded="${open}">
+  <div class="sg"><b class="shp-nm">${ic('user','sm')} ${esc(nof(lead.name||'عميل'))}</b>${ono(lead,'shp-no')}${t0?timer(t0,sla,'سلّم'):''}<span class="cmp-go">${ic('go','go')}</span></div>
+  <div class="sm mute cmp-ad">${ic('pin','sm')} ${esc(orderAddr(lead))}${lead.phone?` · <span class="num" dir="ltr">${esc(lead.phone)}</span>`:''}</div></button>
+  <div class="shp-c">${contactRow(lead.phone,lead.addr,lead,L)}</div>
+  ${open?`<div class="cmp-x"><div class="shp-st"><div><b class="num">${n(items)}</b><span>صنف</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(lead))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>أجرك</span></div></div><button class="btn pri blk sm" data-act="ship-open" data-id="${s.k}">${ic('box','sm')}تفاصيل الشحنة كاملة</button></div>`:''}</div>`;
+}
 function shipCard(s){
   const {L,lead}=s,del=s.phase==='del',multi=!!lead.grp;
   const shops=[...new Set(L.map(o=>shopBy(o.shopId).n))];
@@ -3356,12 +3418,12 @@ function shipCard(s){
   const t0=del?(lead.t.out||lead.t.picked):lead.t.accept,sla=del?(lead.etaCust||slaDel(lead)):(lead.etaShop||10);
   const pl=!del&&multi?rtPlan(s):null,nsh=pl&&pl.stops[0]&&pl.stops[0].sh||shopBy(nextLeg(L).shopId);
   const who=del
-    ?`<div class="shp-who"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(lead))}</span></div>`
+    ?`<div class="shp-who"><b>${ic('user','sm')} ${esc(nof(lead.name||'عميل'))}</b>${lead.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(lead))}</span></div>`
     :`<div class="shp-who"><b>${ic('store','sm')} ${esc(nsh.n)}${multi?` <span class="xs mute">(المحل الجاي)</span>`:''}</b>${shopPhone(nsh)?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(shopPhone(nsh))}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(shopLine(nsh))}</span></div>`;
   const contact=del?contactRow(lead.phone,lead.addr,lead,L):`<div class="acts">${callB(shopPhone(nsh),'اتصل بالمحل')}${waB(shopPhone(nsh))}${mapB(nsh.addr)}</div>`;
   const cp=!!s.compact,tag=cp?'div':'button';
   return `<div class="shp ${del?'del':'pk'}"><${tag} class="shp-b"${cp?' style="cursor:default"':` data-act="${s.act||'ship-open'}" data-id="${s.act?lead.id:s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}"`}>
-  <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span><b class="num shp-no">#${nof(trackNo(lead))}</b>${s.fin?(s.slaPill||''):t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
+  <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span>${ono(lead,'shp-no')}${s.fin?(s.slaPill||''):t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
   ${cp?'':who}
   <div class="shp-st"><div><b class="num">${n(items)}</b><span>صنف</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(lead))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>${s.fin?'أجره':'أجرك'}</span></div></div>
   ${multi?`<div class="xs mute" style="margin-top:6px">${n(L.length)} محلات: ${shops.map(esc).join(' + ')}</div>`:''}
@@ -3425,7 +3487,7 @@ function shopsBlock(L){
     return `<div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div>${ph?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(ph)}</div>`:''}</div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>`}).join('');
 }
 function custBlock(lead,L){
-  return `<div class="h-sec"><h2>العميل</h2></div><div class="card"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</div>`:''}
+  return `<div class="h-sec"><h2>العميل</h2></div><div class="card"><b>${ic('user','sm')} ${esc(nof(lead.name||'عميل'))}</b>${lead.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</div>`:''}
   <div class="sm mute" style="margin-top:2px">${esc(placeBy(lead.placeId).n)} · ${n(lead.km)} كم</div>
   <div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(lead))}</b></div></div>
   ${contactRow(lead.phone,lead.addr,lead,L)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}</div>`;
@@ -3461,7 +3523,7 @@ function courShipPage(s,c){
   const done=L.filter(x=>x.status==='picked').length,N=L.length;
   const chips=multi?`<div class="stpc">${L.map((o,k)=>{const dn=o.status==='picked',cur=!dn&&L.find(x=>x.status!=='picked')===o;return `<div class="shc ${dn||del?'done':cur?'on':''}"><div class="shd">${dn||del?ic('check','sm'):n(k+1)}</div><small>${esc(shopBy(o.shopId).n)}</small></div>`}).join('')}</div>`:'';
   const top=`${s.noBack?'':`<button class="back" data-act="ship-back">${ic('back')}${del?'الرحلة':'الشحنات'}</button>`}
-  <div class="card shh"><div class="sg"><b style="font-size:19px">شحنة رقم ${nof(trackNo(lead))}</b>${pill(del?'تسليم للعميل':'استلام من المحل',del?'ok':'info')}</div>
+  <div class="card shh"><div class="sg"><b style="font-size:19px">شحنة رقم ${no2(trackNo(lead))}</b>${pill(del?'تسليم للعميل':'استلام من المحل',del?'ok':'info')}</div>
   ${multi?`<div class="sm" style="margin-top:6px">${ic('box','sm')} الشحنة دي ${n(N)} قطع من ${n(N)} محلات. رقم التتبّع واحد للكل.</div>`:''}
   <div class="stp2"><span class="${del?'done':'on'}">${ic('box','sm')}١ استلام من المحل${multi?` (${n(done)} من ${n(N)})`:''}</span><i></i><span class="${del?'on':''}">${ic('door','sm')}٢ تسليم للعميل</span></div>
   ${chips}
@@ -3520,11 +3582,13 @@ const AMS={
   'ad-fq':d=>{const a=adList().find(x=>x.id===d.id);{const fq=Math.max(1,Math.min(10,a.fq+(+d.d)));if(LIVE)lv(()=>adRpc(a,{fq}));else{adSet(d.id,{fq});render(true)}}},
   'adc-mode':d=>adcSave({mode:d.k}),
   'ad-pop':d=>{const a=adList().find(x=>x.id===d.id);if(a)adPopup(a)},
+  'ship-tog':d=>{S.ui.cOpen=S.ui.cOpen===d.id?null:d.id;render(true)},
+ 'so-tog':d=>{S.ui.soOpen=S.ui.soOpen===d.id?null:d.id;render(true)},
   'ship-open':d=>{S.ui.cShip=d.id;render(true);scrollTo(0,0)},
   'ship-back':()=>{S.ui.cShip=null;render(true)},
   ip:d=>{const o=ordBy(d.id);if(!o)return;camPick(f=>sendItemPhoto(d.id,+d.i,f))},
   'ip-view':d=>{const o=ordBy(d.id);if(!o)return;const i=+d.i,u=o.iph&&o.iph[i];if(!u)return;
-    openSheet(esc(o.items[i].n),`<img class="phfull" src="${esc(u)}" alt="صورة الصنف"><div class="xs mute" style="margin-top:8px">طلب رقم ${nof(o.no)} · ${esc(shopBy(o.shopId).n)}</div>`)},
+    openSheet(esc(o.items[i].n),`<img class="phfull" src="${esc(u)}" alt="صورة الصنف"><div class="xs mute" style="margin-top:8px">طلب رقم ${no2(o.no)} · ${esc(shopBy(o.shopId).n)}</div>`)},
   'ship-go':d=>shipGo(d.id),
 };
 
@@ -3593,7 +3657,7 @@ function grpCardC(L){
   const cl=AC.find(o=>o.status==='picked'&&o.courierId),cr=cl?courBy(cl.courierId):null;
   const legs=L.map(o=>{const p=LEGP[o.status]||['',''];return `<div class="gleg">${logo(shopBy(o.shopId),30)}<div class="grow"><b>${esc(shopBy(o.shopId).n)}</b><div class="xs mute">${o.items.map(itemTxt).join('، ')}</div></div>${pill(p[0],p[1])}</div>`}).join('');
   const cancelOk=live&&AC.every(canCancel);
-  return `<div class="card grpc"><div style="display:flex;gap:12px;align-items:center"><div class="tile" style="--tb:var(--gold-l);--tc:var(--gold-d)">${ic('box')}</div><div style="flex:1;min-width:0"><b>شحنة رقم ${nof(trackNo(lead))}</b><div class="sm mute">${n(N)} محلات · ${money(total)} ${payWord(lead)}</div></div>${st}</div>
+  return `<div class="card grpc"><div style="display:flex;gap:12px;align-items:center"><div class="tile" style="--tb:var(--gold-l);--tc:var(--gold-d)">${ic('box')}</div><div style="flex:1;min-width:0"><b>شحنة رقم ${no2(trackNo(lead))}</b><div class="sm mute">${n(N)} محلات · ${money(total)} ${payWord(lead)}</div></div>${st}</div>
   ${AC.length?stepper(grpPseudo(AC,nReady,nPick,out,allDel)):''}
   <div class="glegs">${legs}</div>
   ${live?`<div class="gprg"><div><small>التجهيز ${n(nReady)} من ${n(N)}</small><div class="bar"><i style="width:${Math.round(nReady/N*100)}%"></i></div></div><div><small>تجميع المندوب ${n(nPick)} من ${n(N)}</small><div class="bar"><i style="width:${Math.round(nPick/N*100)}%"></i></div></div></div>
@@ -4029,7 +4093,7 @@ function hourChart(td){
   const H=new Array(24).fill(0);td.forEach(o=>{const h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:TZ||undefined}).format(o.t.placed);if(h>=0&&h<24)H[h]++});
   let a=H.findIndex(x=>x>0);if(a<0)a=8;const b=Math.max(a+5,H.map((x,i)=>x?i:-1).reduce((x,y)=>Math.max(x,y),0)),R=[];for(let i=Math.max(0,a);i<=Math.min(23,b);i++)R.push(i);
   const mx=Math.max(1,...R.map(i=>H[i])),pk=R.reduce((x,i)=>H[i]>H[x]?i:x,R[0]);
-  return `<div class="card"><div class="sg"><b>الأوردرات في الساعة</b><span class="sm mute">${td.length?'الذروة '+n(pk)+':٠٠':'لسه مفيش'}</span></div><div class="hrc">${R.map(i=>`<div class="hrc-c"><i style="height:${Math.max(4,Math.round(H[i]/mx*70))}px" class="${i===pk&&H[i]?'pk':''}"></i><small>${n(i)}</small></div>`).join('')}</div></div>`;
+  return `<div class="card"><div class="sg"><b>الأوردرات في الساعة</b><span class="sm mute">${td.length?'الذروة '+n(pk)+':٠٠':'لسه مفيش'}</span></div><div class="hrc" dir="ltr">${R.map(i=>`<div class="hrc-c"><b class="num">${H[i]?n(H[i]):''}</b><i style="height:${H[i]?Math.max(8,Math.round(H[i]/mx*78)):4}px" class="${i===pk&&H[i]?'pk':''}${H[i]?'':' z'}"></i><small class="num">${n(i)}</small></div>`).join('')}</div></div>`;
 }
 function oToday(){
   if(S.ui.oAna)return ownerAna();
@@ -4080,9 +4144,18 @@ function oStageList(L,showShop){
     return `<div class="stgh ${tone}"><i class="no num">${n(i)}</i><b>${t}</b><span class="num">${n(a.length)}</span></div>`+a.map(o=>oRow(o,showShop)).join('')}).join('');
 }
 function oRow(o,showShop){
+  const sh=shopBy(o.shopId),pl=placeBy(o.placeId),st=ORD_ST[o.status],late=ordLate(o),live=LIVE_ST.includes(o.status);
+  return `<button class="card orow orc" data-act="oo-open" data-id="${o.id}"><div class="sg">${ono(o)}${pill(st[1],st[0])}${late.length?pill('متأخر','bad'):o.status==='delivered'?pill('في الميعاد','ok'):''}<span class="sm mute orc-tm">${tm(o.t.placed)}</span><span class="orc-go">${ic('go','go')}</span></div>
+  <div class="orc-n"><b>${esc(nof(o.name||'عميل'))}</b><span class="sm mute">${showShop&&sh?' · '+esc(sh.n):''}${pl?' · '+esc(pl.n):''}</span></div>
+  <div class="orc-s"><span class="num">${n(itemN(o))} صنف</span><b class="num">${money(o.total)}</b></div>
+  ${live?`<div class="sm mute orc-w">${ic('pin','sm')} ${ordWhere(o)}</div>`:''}
+  ${late.length?`<div class="tm">${late.map(x=>`<span class="late"><span>${DLBL[x.k]}</span><b class="num">+${dur(x.d-x.sla)}</b></span>`).join('')}</div>`:''}
+  ${['returned','rejected','cancelled'].includes(o.status)&&o.reason?`<div class="tm"><span class="late"><span>${esc(o.reason)}</span></span></div>`:''}</button>`;
+}
+function oRowOld(o,showShop){
   const sh=shopBy(o.shopId),st=ORD_ST[o.status],late=ordLate(o),live=LIVE_ST.includes(o.status);
   return `<button class="card orow" data-act="oo-open" data-id="${o.id}"><div class="sg"><b class="num">#${nof(trackNo(o))}</b>${pill(st[1],st[0])}${late.length?pill('متأخر','bad'):o.status==='delivered'?pill('في الميعاد','ok'):''}<span class="sm mute" style="margin-inline-start:auto">${tm(o.t.placed)}</span></div>
-  <div style="margin-top:6px"><b>${esc(o.name||'عميل')}</b><span class="sm mute"> · ${showShop?esc(sh.n)+' · ':''}${esc(placeBy(o.placeId).n)} · ${n(itemN(o))} صنف · ${money(o.total)}</span></div>
+  <div style="margin-top:6px"><b>${esc(nof(o.name||'عميل'))}</b><span class="sm mute"> · ${showShop?esc(sh.n)+' · ':''}${esc(placeBy(o.placeId).n)} · ${n(itemN(o))} صنف · ${money(o.total)}</span></div>
   ${live?`<div class="sm" style="margin-top:4px">${ic('pin','sm')} ${ordWhere(o)}</div>`:''}
   ${late.length?`<div class="tm">${late.map(x=>`<span class="late">${DLBL[x.k]} (+${dur(x.d-x.sla)})</span>`).join('')}</div>`:''}
   ${o.status==='returned'||o.status==='rejected'||o.status==='cancelled'?`<div class="tm">${o.reason?`<span class="late">${esc(o.reason)}</span>`:''}</div>`:''}</button>`;
@@ -4091,16 +4164,16 @@ function oOrderPage(o){
   const sh=shopBy(o.shopId),st=ORD_ST[o.status],c=o.courierId&&courBy(o.courierId),stg=ordStages(o),late=stg.filter(x=>x.late),ph=shopPhone(sh);
   const L=legsOf(o);
   return `<button class="back" data-act="oo-back">${ic('back')}رجوع</button>
-  <div class="card"><div class="sg"><b style="font-size:19px">شحنة رقم ${nof(trackNo(o))}</b>${pill(st[1],st[0])}</div>
+  <div class="card"><div class="sg"><b style="font-size:19px">شحنة رقم ${no2(trackNo(o))}</b>${pill(st[1],st[0])}</div>
   <div class="sm mute" style="margin-top:4px">اتأكد ${tm(o.t.placed)}${o.source==='phone'?' · أوردر تليفون':''}</div>
   ${LIVE_ST.includes(o.status)?`<div class="note" style="margin:10px 0 0">${ic('pin','sm')}<span>${ordWhere(o)}</span></div>`:''}
   ${late.length?`<div class="note bad" style="margin:10px 0 0">${ic('alert','sm')}<span>${late.map(x=>DLBL[x.k]).join(' · ')}</span></div>`:(o.status==='delivered'?`<div class="note ok" style="margin:10px 0 0">${ic('check','sm')}<span>اتسلّم في الميعاد</span></div>`:'')}</div>
   <div class="h-sec"><h2>الميعاد (SLA) والتأخير</h2></div>
-  <div class="card">${stg.length?stg.map(x=>`<div class="stg ${x.late?'late':''} ${x.active?'act':''}"><i class="dot"></i><div class="grow"><div class="t">${x.label}${x.active?' (دلوقتي)':''}</div><div class="m">${x.late?`اتأخر ${dur(x.d-x.sla)} عن الميعاد · `:''}المسؤول: ${x.who}</div></div><div style="text-align:end"><b class="num">${dur(x.d)}</b><div class="xs mute">من ${dur(x.sla)}</div></div></div>`).join(''):'<div class="sm mute">لسه مفيش مراحل اتسجّلت</div>'}</div>
+  <div class="card">${stg.length?stg.map(x=>`<div class="stg ${x.late?'late':''} ${x.active?'act':''}"><i class="dot"></i><div class="grow"><div class="t">${x.label}${x.active?' (دلوقتي)':''}</div><div class="m">${x.late?`اتأخر ${dur(x.d-x.sla)} عن الميعاد · `:''}المسؤول: ${x.who}</div></div><span class="stg-l"></span><div class="stg-d"><b class="num">${dur(x.d)}</b><div class="xs mute">من ${dur(x.sla)}</div></div></div>`).join(''):'<div class="sm mute">لسه مفيش مراحل اتسجّلت</div>'}</div>
   <div class="h-sec"><h2>المحل</h2></div>
   <div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>
   <div class="h-sec"><h2>العميل</h2></div>
-  <div class="card"><b>${esc(o.name||'عميل')}</b>${o.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(o.phone)}</div>`:''}<div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b></div></div>${contactRow(o.phone,o.addr,o,[o])}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}</div>
+  <div class="card"><b>${esc(nof(o.name||'عميل'))}</b>${o.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(o.phone)}</div>`:''}<div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b></div></div>${contactRow(o.phone,o.addr,o,[o])}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}</div>
   <div class="h-sec"><h2>تفاصيل الأوردر</h2><small>${n(itemN(o))} صنف</small></div>
   <div class="card">${o.items.map(i=>`<div class="kv"><span><b class="num" dir="ltr">${n(i.q)}×</b> ${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b class="num">${money(i.p*(i.q-(i.fr||0)))}</b></div>`).join('')}
   <div class="kv"><span>رسوم التوصيل</span><b class="num">${money(o.fee||0)}</b></div><div class="kv"><span><b>الإجمالي</b></span><b class="num">${money(o.total)}</b></div><div class="kv"><span>طريقة الدفع</span><b>${PAYV[payV(o)].n}</b></div>
@@ -4114,15 +4187,20 @@ function oOrderPage(o){
 function oShopsList(){
   const rows=S.shops.map(sh=>{const td=S.orders.filter(o=>o.shopId===sh.id&&isTodayO(o)),dl=td.filter(o=>o.status==='delivered'),lv=td.filter(o=>LIVE_ST.includes(o.status)),bd=S.orders.filter(o=>o.shopId===sh.id&&ordBad(o)&&(LIVE_ST.includes(o.status)||isTodayO(o)));
     return {sh,td,dl,lv,bd,tot:td.reduce((a,o)=>a+o.total,0),cod:td.filter(o=>!isEpay(payV(o))&&o.status!=='cancelled'&&o.status!=='rejected').reduce((a,o)=>a+o.total,0)}}).sort((a,b)=>b.td.length-a.td.length);
-  return `<div class="h-sec"><h2>المحلات</h2><small>${n(S.shops.length)} محل</small></div>`+(rows.length?rows.map(r=>`<button class="card srow" data-act="os-open" data-id="${r.sh.id}">${logo(r.sh,44)}<div style="flex:1;min-width:0"><b>${esc(r.sh.n)}</b>
-  <div class="sn"><span><b class="num">${n(r.td.length)}</b> أوردر النهارده</span><span>قيمتها <b class="num">${money(r.tot)}</b></span><span>كاش <b class="num">${money(r.cod)}</b></span></div>
-  <div class="sn">${r.lv.length?`<span>شغالة ${n(r.lv.length)}</span>`:''}${r.dl.length?`<span>اتسلّمت ${n(r.dl.length)}</span>`:''}${r.bd.length?`<span style="background:var(--ox-l);color:var(--ox)">مشاكل ${n(r.bd.length)}</span>`:''}</div></div>${ic('go','sm')}</button>`).join(''):empty('store','مفيش محلات'));
+  return `<div class="h-sec"><h2>المحلات</h2><small>${n(S.shops.length)} محل</small></div>`+(rows.length?rows.map(r=>`<button class="card srow" data-act="os-open" data-id="${r.sh.id}"><div class="srow-t">${logo(r.sh,44)}<div style="flex:1;min-width:0"><b class="srow-n">${esc(r.sh.n)}</b><div class="sm mute" style="margin-top:2px">${esc(shopLine(r.sh))}</div></div>${ic('go','go')}</div>
+  <div class="strow"><div><b class="num">${n(r.td.length)}</b><span>أوردر النهارده</span></div><div><b class="num">${money(r.tot)}</b><span>قيمتها</span></div><div><b class="num">${money(r.cod)}</b><span>كاش</span></div></div>
+  <div class="strow st2"><div><b class="num">${n(r.lv.length)}</b><span>شغالة</span></div><div><b class="num">${n(r.dl.length)}</b><span>اتسلّمت</span></div><div class="${r.bd.length?'bad':''}"><b class="num">${n(r.bd.length)}</b><span>مشاكل</span></div></div></button>`).join(''):empty('store','مفيش محلات'));
 }
 function oOrders(){
-  const U=S.ui,tabs=[['shops','المحلات'],['live','شغالة دلوقتي'],['bad','مشاكل ومتأخر']];
+  const U=S.ui,tabs=[['shops','المحلات'],['all','كل الأوردرات'],['live','شغالة دلوقتي'],['bad','مشاكل ومتأخر']];
   if(U.oOrd){const o=ordBy(U.oOrd);if(o)return oOrderPage(o);U.oOrd=null}
   const bar=`<div class="tabs2" style="margin-top:12px">${tabs.map(([k,l])=>`<button class="${(U.oV||'shops')===k?'on':''}" data-act="ov" data-k="${k}">${l}</button>`).join('')}</div>`;
   const v=U.oV||'shops';
+  if(v==='all'){const f=U.of||'all',A=S.orders,newest=(a,b)=>(b.t.placed||0)-(a.t.placed||0)||(b.no||0)-(a.no||0),
+      L=A.filter(o=>f==='all'||(f==='live'&&LIVE_ST.includes(o.status))||(f==='done'&&o.status==='delivered')||(f==='bad'&&ordBad(o))).sort(newest),
+      ft=[['all','الكل',A.length],['live','شغالة',A.filter(o=>LIVE_ST.includes(o.status)).length],['done','اتسلّمت',A.filter(o=>o.status==='delivered').length],['bad','مشاكل',A.filter(ordBad).length]].map(([k,t,c])=>`<button class="${f===k?'on':''}" data-act="of" data-k="${k}">${t} ${n(c)}</button>`).join('');
+    return bar+`<div class="h-sec"><h2>كل الأوردرات</h2><small>${n(L.length)}</small></div><div class="tabs2" style="margin-top:0">${ft}</div><div style="height:12px"></div>`+(L.length?L.slice(0,80).map(o=>oRow(o,true)).join('')+(L.length>80?`<div class="sm mute" style="text-align:center;padding:8px">بيظهر أحدث ${n(80)} أوردر. استخدم الفلتر أو تبويب المحلات للباقي.</div>`:''):empty('receipt','مفيش أوردرات هنا'));
+  }
   if(v==='live'){const L=S.orders.filter(o=>LIVE_ST.includes(o.status)),at=k=>L.filter(k);
     return bar+`<div class="h-sec"><h2>الأوردرات الشغالة</h2><small>${n(L.length)}</small></div>`+(L.length?oStageList(L,true):empty('receipt','مفيش أوردرات شغالة دلوقتي'));
   }
@@ -4157,7 +4235,7 @@ function cashShipRow(g){
     ${why?`<div class="sm" style="margin-top:5px;color:var(--bad,#B3261E);font-weight:700">${why}</div>`:''}</div>`}).join('');
   const sum=anyLate&&g.multi?(()=>{const c=info.filter(x=>x.prepLate);return c.length?`<div class="sm" style="margin-top:14px;color:var(--bad,#B3261E);font-weight:800">التأخير كان من ${c.map(x=>esc(shopBy(x.o.shopId).n)).join(' و')}</div>`:''})():'';
   return `<div class="shp del" style="cursor:default"><div class="shp-b" style="cursor:default">
-  <div class="sg"><span class="pill ok">${ic('door','sm')}توصيل</span><b class="num shp-no">#${nof(trackNo(o0))}</b>${worst?stP(worst.dl):''}</div>
+  <div class="sg"><span class="pill ok">${ic('door','sm')}توصيل</span>${ono(o0,'shp-no')}${worst?stP(worst.dl):''}</div>
   <div class="shp-st"><div><b class="num">${n(pcs)}</b><span>قطعة</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(o0))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>أجره</span></div></div>
   ${shopBlocks}${sum}<div class="xs mute" style="margin-top:12px">${tm(g.at)}</div></div></div>`;
 }
@@ -4199,7 +4277,7 @@ const stlShips=st=>new Set(st.pay.filter(o=>o.status==='delivered').map(o=>o.grp
 function stlShipRows(L){
   const m=new Map();L.forEach(o=>{const k=o.grp||o.id;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});
   return [...m.values()].map(G=>{const o0=G[0],dl=G.filter(o=>o.status==='delivered'),rt=G.filter(o=>o.status==='returned'),pcs=G.reduce((a,o)=>a+itemN(o),0),gd=dl.reduce((a,o)=>a+o.goods,0),rf=rt.reduce((a,o)=>a+(o.retFee||0),0),at=Math.max(...G.map(o=>o.t.delivered||o.t.returned||0));
-    return `<button class="card orow" data-act="oo-open" data-id="${o0.id}"><div class="sg"><b class="num">#${nof(trackNo(o0))}</b>${dl.length?pill('اتسلّم','ok'):pill('رجع','bad')}<span class="sm mute" style="margin-inline-start:auto">${tm(at)}</span></div>
+    return `<button class="card orow" data-act="oo-open" data-id="${o0.id}"><div class="sg">${ono(o0)}${dl.length?pill('اتسلّم','ok'):pill('رجع','bad')}<span class="sm mute" style="margin-inline-start:auto">${tm(at)}</span></div>
     <div class="shp-who" style="margin-top:8px"><b>${ic('user','sm')} ${esc(o0.name||'عميل')}</b>${o0.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(o0.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(o0))}</span></div>
     <div class="kv" style="margin-top:8px"><span style="font-size:17px;font-weight:800">${n(G.length)} ${G.length>2?'أوردرات':'أوردر'} · ${n(pcs)} ${pcs>2?'قطع':'قطعة'}</span><b class="num" style="font-size:19px">${dl.length?money(gd):'رسوم رجوع '+money(rf)}</b></div></button>`}).join('');
 }
@@ -4231,7 +4309,7 @@ function oSettle(){
 function cfgNum(path,label,suf='',step='any'){return `<label class="fld"><span>${label}</span><input class="inp" type="number" inputmode="decimal" step="${step}" min="0" value="${getP(S.cfg,path)}" data-bind="cfg" data-path="${path}">${suf?`<span class="xs mute" style="margin-top:3px">${suf}</span>`:''}</label>`}
 function oAdmin(){
   const t=S.ui.cfgTab||'dash';
-  return `<div class="tabs2" style="margin-top:16px">${[['dash','لوحة التحكم'],['cost','الأسعار'],['promo','الخصومات'],['ads','الإعلانات'],['map','الخريطة'],['users','المستخدمين']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="cfgtab" data-k="${k}">${l}</button>`).join('')}</div>`+(t==='dash'?oDash():t==='users'?oUsers():t==='promo'?oPromo():t==='ads'?oAds():t==='map'?oMap():oCfg());
+  return `<div class="cfgnav">${[['dash','لوحة التحكم','chart'],['cost','الأسعار','wallet'],['promo','الخصومات','tag'],['ads','الإعلانات','trend'],['map','الخريطة','pin'],['users','المستخدمين','user']].map(([k,l,i])=>`<button class="${t===k?'on':''}" data-act="cfgtab" data-k="${k}">${ic(i,'sm')}<span>${l}</span></button>`).join('')}</div>`+(t==='dash'?oDash():t==='users'?oUsers():t==='promo'?oPromo():t==='ads'?oAds():t==='map'?oMap():oCfg());
 }
 function courCard(c){
   const u=S.users.find(x=>x.courId===c.id),D=dayKey(nowTs()),d=courierDay(c.id,D),cash=cashInHand(c.id),cap=capOf(c),act=courShips(c).length;
@@ -4328,7 +4406,7 @@ function oUsers(){
     <div class="sm" style="margin-top:8px">${r.type==='courier'?`المركبة: <b>${VEH[r.veh].n}</b>`:`المحل: <b>${esc(r.sn)}</b> · ${CATS[r.cat].n}`}</div>
     <div class="sm mute" style="margin-top:4px">${ic('pin','sm')} ${esc(addrTxt(u.addr))}</div><div class="sm mute" dir="ltr" style="text-align:start;margin-top:2px">${u.ph}${u.mail?' · '+esc(u.mail):''}</div>
     <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="req-ok" data-id="${r.id}">${ic('check')}وافق</button><button class="btn dng" data-act="req-no" data-id="${r.id}">ارفض</button></div></div>`};
-  const cm=o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(shopBy(o.shopId).n)} · طلب ${nof(o.no)}</b>${pill('شكوى','warn')}</div><div class="sm" style="margin-top:4px">${esc(o.cmp.r)}</div><div class="sm mute">${esc(o.name)}${o.courierId?' · المندوب '+esc(courBy(o.courierId).n):''}</div>${cmpPhotoBtn(o)}${o.phone?`<div class="acts" style="margin-top:8px">${callB(o.phone,'اتصل بالعميل')}</div>`:''}<button class="btn pri blk sm" style="margin-top:8px" data-act="cmp-done" data-id="${o.id}">${ic('check','sm')}اتحلّت</button></div>`;
+  const cm=o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(shopBy(o.shopId).n)} · طلب ${nof(o.no)}</b>${pill('شكوى','warn')}</div><div class="sm" style="margin-top:4px">${esc(o.cmp.r)}</div><div class="sm mute">${esc(nof(o.name))}${o.courierId?' · المندوب '+esc(nof(courBy(o.courierId).n)):''}</div>${cmpPhotoBtn(o)}${o.phone?`<div class="acts" style="margin-top:8px">${callB(o.phone,'اتصل بالعميل')}</div>`:''}<button class="btn pri blk sm" style="margin-top:8px" data-act="cmp-done" data-id="${o.id}">${ic('check','sm')}اتحلّت</button></div>`;
   return (pend.length?`<div class="h-sec"><h2>طلبات التسجيل</h2><small>${n(pend.length)}</small></div>${pend.map(rq).join('')}`:'')+(cmps.length?`<div class="h-sec"><h2>شكاوى مفتوحة</h2><small>${n(cmps.length)}</small></div>${cmps.map(cm).join('')}`:'')+`<div class="h-sec"><h2>المستخدمين</h2><small>${n(ufList.length)} من ${n(S.users.length)} حساب</small></div>
   <div class="note">${ic('shield')}<span>كل حد بيدخل بحسابه والحساب هو اللي بيحدد الدور. إنت اللي بتدّي الأدوار: الواحد ممكن يبقى عميل ومندوب في نفس الوقت.</span></div>
   <div class="card"><label class="fld" style="margin:0"><span>رقم الدعم على واتساب</span><div style="display:flex;gap:8px"><input class="inp" id="sup-in" inputmode="tel" dir="ltr" value="${esc(S.cfg.support||'')}" placeholder="٠١٢٣٤٥٦٧٨٩٠٠" autocomplete="off"><button class="btn pri" data-act="sup-set">احفظ</button></div></label></div>
@@ -4377,7 +4455,7 @@ function render(top){
   const shn=role==='shop'&&u.shopId?shopBy(u.shopId):null,sub=role==='customer'?'محلات أبو صير':ROLE_N[role]+(shn?' · '+shn.n:''),multi=rs.length>1;
   $('#who').innerHTML=`<div class="mk">${MARK}</div><div class="wm"><b>بلدنا</b>${multi?`<button class="rl" data-act="mode-pick" aria-label="بدّل الوضع">${esc(ROLE_N[role]+(shn?' · '+shn.n:''))}${ic('chevd','sm')}</button>`:`<span>${esc(sub)}</span>`}</div><button class="avb" data-act="prof-edit" aria-label="بياناتي">${avatar(u)}</button><button class="sq" data-act="acct-pick" aria-label="بدّل الحساب">${ic('logout','sm')}</button>`;
   const v=({customer:vCustomer,shop:vShop,courier:vCourier,owner:vOwner})[role]();
-  {const pb=LIVE?pushBar():'';view.innerHTML=role==='customer'&&pb&&v.html.includes('</section>')?v.html.replace('</section>','</section>'+pb):pb+v.html}hIcons(view);$('#tabs').innerHTML=v.tabs;view.scrollTop=top?0:keep;if(!top)view.querySelectorAll('.bn,.hs').forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i]});tick();save();watchNew();navFx(top);
+  {const pb=LIVE?pushBar():'';view.innerHTML=role==='customer'&&pb&&v.html.includes('</section>')?v.html.replace('</section>','</section>'+pb):pb+v.html}hIcons(view);try{view.querySelectorAll('.tabs2 button.on').forEach(b=>{const t=b.parentElement;t.scrollLeft+=b.getBoundingClientRect().left+b.offsetWidth/2-(t.getBoundingClientRect().left+t.offsetWidth/2)})}catch(e){}$('#tabs').innerHTML=v.tabs;view.scrollTop=top?0:keep;if(!top)view.querySelectorAll('.bn,.hs').forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i]});tick();save();watchNew();navFx(top);
 }
 function tick(){
   const t=nowTs();
@@ -4645,8 +4723,8 @@ const chTime=ms=>{try{return new Date(ms).toLocaleTimeString('ar-EG',{hour:'nume
 const chDay=ms=>{const f=t=>{try{return new Date(t).toLocaleDateString('en-CA',{timeZone:TZ||undefined})}catch(e){return ''}},d=f(ms),t=f(Date.now()),y=f(Date.now()-864e5);return d===t?'النهارده':d===y?'امبارح':new Date(ms).toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:TZ||undefined})};
 function chPeerName(o,th){
   const me=S.ui.role;
-  if(th==='shop'){if(me==='customer'){const sh=shopBy(o.shopId);return sh?sh.n:'المحل'}return o.name||'العميل'}
-  if(me==='customer'){const c=o.courierId?courBy(o.courierId):null;return c?c.n:'المندوب'}return o.name||'العميل';
+  if(th==='shop'){if(me==='customer'){const sh=shopBy(o.shopId);return sh?sh.n:'المحل'}return nof(o.name||'العميل')}
+  if(me==='customer'){const c=o.courierId?courBy(o.courierId):null;return c?c.n:'المندوب'}return nof(o.name||'العميل');
 }
 const chSub=(o,th)=>{const me=S.ui.role;return th==='shop'?(me==='customer'?'المحل · طلب رقم '+nof(trackNo(o)):'العميل · طلب رقم '+nof(trackNo(o))):(me==='customer'?'المندوب · طلب رقم '+nof(trackNo(o)):'العميل · شحنة رقم '+nof(trackNo(o)))};
 function chShell(){
