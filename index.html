@@ -801,7 +801,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796397638';
+const BUILD='1796397888';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -3936,6 +3936,7 @@ function cashDetail(c,D){
   return h;
 }
 function oCash(){
+  if(S.ui.cashDet){const dc=courBy(S.ui.cashDet.c);if(dc)return cashDetail(dc,S.ui.cashDet.d);S.ui.cashDet=null}
   const days=[...new Set(S.orders.filter(o=>o.status==='delivered'&&o.courierId).map(o=>dayKey(o.t.delivered)))].sort().reverse();
   if(!days.length)return `<div style="padding-top:40px">${empty('cash','لسه مفيش كاش للمراجعة')}</div>`;
   /* آخر يومين دايمًا، وأي يوم أقدم فيه كاش لسه ماتقفلش أو أجر ماتصرفش */
@@ -3948,7 +3949,7 @@ function oCash(){
       const k=D+'|'+c.id,open=!!(S.ui.cdet&&S.ui.cdet[k]),dv=d.h?d.diff:0,hasNew=d.O.length>0;
       const pl=d.h?pill(dv===0?'مظبوط':dv<0?'ناقص '+money(-dv):'زيادة '+money(dv),dv===0?'ok':'bad'):'';
       const np=hasNew?pill('جديد '+money(d.oexp),hs==='ok'?'info':hs==='late'?'warn':'bad'):'';
-      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="sm mute">${grpSum(d)}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${np}${pl}</div></div>
+      return `<div class="card"><button class="uopen" data-act="cash-det" data-c="${c.id}" data-d="${D}" aria-label="تفاصيل ${esc(c.n)}"><div class="utop"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div class="grow"><b>${esc(c.n)}</b><div class="sm mute">${grpSum(d)}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${np}${pl}</div>${ic('go','sm')}</div></button>
       ${d.h?`<div class="kv" style="margin-top:8px"><span>اتسلّم لحد دلوقتي (آخر قفل ${tm(d.h.at)})</span><b class="num">${money(d.h.amt)}</b></div><div class="kv"><span class="sm">كان المفروض</span><span class="sm num">${money(d.h.exp)}</span></div>`:''}
       ${hasNew?`<div class="kv" style="margin-top:${d.h?'4':'8'}px"><span>${d.h?'جديد بعد آخر قفل':'المفروض يسلّم'}</span><b class="num">${money(d.oexp)}</b></div>${d.oe?`<div class="kv"><span class="sm">منه تحويل في انتظار المراجعة</span><span class="sm num">${money(d.oe)}</span></div>`:''}${d.oev?`<div class="kv"><span class="sm">اتأكد وتشال من عهدته</span><span class="sm num">${money(d.oev)}</span></div>`:''}${d.oe?`<div class="note warn" style="margin:6px 0">${ic('alert','sm')}<span>راجع التحويلات (تحت) قبل ما تقفل الكاش.</span></div>`:''}
         <label class="fld" style="margin:8px 0"><span>الكاش اللي استلمته فعلًا دلوقتي</span><input class="inp" type="number" inputmode="decimal" id="hand-${D}-${c.id}" value="${d.oexp}"></label><button class="btn pri blk" data-act="hand" data-d="${D}" data-c="${c.id}">${ic('check')}${d.h?'اقفل الجديد':'اقفل الكاش'}</button>`:''}
