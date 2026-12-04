@@ -801,7 +801,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796395919';
+const BUILD='1796397638';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -1784,9 +1784,15 @@ function addrSheet(then){
 /* ============ الاتصال ============ */
 const waNo=ph=>'20'+toLatin(ph).replace(/^0/,'');
 const callB=(ph,label='اتصل')=>ph?`<button class="btn ghost sm" data-act="call" data-ph="${esc(ph)}">${ic('phone','sm')}${label}</button>`:'';
-const waB=(ph,label='واتساب')=>ph?`<button class="btn ghost sm" data-act="wa" data-ph="${esc(ph)}">${ic('chat','sm')}${label}</button>`:'';
-const mapB=a=>a&&a.lat!=null?`<a class="btn ghost sm" href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${ic('pin','sm')}افتح الموقع</a>`:'';
-const contactRow=(ph,a)=>ph||(a&&a.lat!=null)?`<div class="acts">${callB(ph)}${waB(ph)}${mapB(a)}</div>`:'';
+const waB=(ph,label='واتساب',txt)=>ph?`<button class="btn ghost sm" data-act="wa" data-ph="${esc(ph)}"${txt?` data-txt="${esc(txt)}"`:''}>${ic('chat','sm')}${label}</button>`:'';
+const mapB=a=>a&&a.lat!=null?`<a class="btn ghost sm" style="text-decoration:none" href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${ic('pin','sm')}الموقع</a>`:'';
+const mapO=o=>{const a=o&&o.addr;if(a&&a.lat!=null)return `<a class="btn ghost sm" style="text-decoration:none" href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${ic('pin','sm')}الموقع</a>`;const t=o?orderAddr(o):'';return t?`<a class="btn ghost sm" style="text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t+' أبو صير')}" target="_blank" rel="noopener">${ic('pin','sm')}الموقع</a>`:''};
+const waMsg=(L,rider)=>{const by=[];L.forEach(o=>{let g=by.find(x=>x.id===o.shopId);if(!g){g={id:o.shopId,n:shopBy(o.shopId).n,items:[]};by.push(g)}o.items.forEach(i=>g.items.push(i))});
+  const cnt=L.reduce((a,o)=>a+itemN(o),0),tot=L.reduce((a,o)=>a+o.total,0),no=nof(trackNo(L[0])),cn=(L[0].name||'').trim();
+  const lines=['السلام عليكم ورحمة الله وبركاته','','أهلاً أستاذ '+(cn.replace(/^(الأستاذ|أستاذ|استاذ)\s+/,'')||'بحضرتك'),`أنا ${rider||'المندوب'} مندوب توصيل بلدنا، 🛵`,'',`وشحنتك رقم #${no} 📦 معايا وجاية في الطريق.`,'','تفاصيل الشحنة:'];
+  by.forEach(g=>{lines.push('🏪 '+g.n);g.items.forEach(i=>lines.push('- '+i.n+' × '+nof(n(i.q))))});
+  lines.push('',`إجمالي عدد القطع: ${nof(n(cnt))}`,`السعر: ${nof(n(tot))} جنيه 💵`,'','ممكن تبعتلي لوكيشنك لو سمحت؟ 📍 شكراً 🙏');return lines.join('\n')};
+const contactRow=(ph,a,o,L)=>`<div class="acts">${callB(ph)}${ph&&L?waB(ph,'واتساب',waMsg(L,me().n)):waB(ph)}${o?mapO(o):mapB(a)}</div>`;
 const shopPhone=sh=>sh.ph||(S.users.find(u=>u.shopId===sh.id)||{}).ph||'';
 const courPhone=c=>(c&&userBy(c.uid)||{}).ph||'';
 const hl=h=>h===0||h===24?'١٢ بالليل':h<12?n(h)+' ص':h===12?'١٢ ضهرًا':n(h-12)+' م';
@@ -1895,7 +1901,7 @@ const A2={
    navigator.geolocation.getCurrentPosition(p=>{FM[pre+'lat']=+p.coords.latitude.toFixed(6);FM[pre+'lng']=+p.coords.longitude.toFixed(6);if(b)b.textContent='اتحدد ✓ حدّد تاني';mpWarnOut(FM[pre+'lat'],FM[pre+'lng'])},
      ()=>{if(b)b.textContent='حدّد موقعي';toast('مقدرناش نحدد موقعك. اكتب العلامة وكفاية',true)},{enableHighAccuracy:true,timeout:12000})},
  call:d=>{if(S.cfg.demoHint){toast('وضع التجربة: مش هنتصل فعليًا. الرقم '+nof(d.ph))}else location.href='tel:'+d.ph},
- wa:d=>{if(S.cfg.demoHint){toast('وضع التجربة: مش هنفتح واتساب فعليًا. الرقم '+nof(d.ph))}else window.open('https://wa.me/'+waNo(d.ph),'_blank','noopener')},
+ wa:d=>{if(S.cfg.demoHint){toast('وضع التجربة: مش هنفتح واتساب فعليًا. الرقم '+nof(d.ph))}else window.open('https://wa.me/'+waNo(d.ph)+(d.txt?'?text='+encodeURIComponent(d.txt):''),'_blank','noopener')},
  'shop-edit':()=>shopEditSheet(),
  'shop-save':()=>{const sh=shopBy(S.ui.shopId),nm=val('se-n'),ph=toLatin(val('se-ph')).replace(/\s/g,'');
    if(nm.length<2){toast('اكتب اسم المحل',true);return}
@@ -3188,15 +3194,16 @@ function shipCard(s){
   const who=del
     ?`<div class="shp-who"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(lead))}</span></div>`
     :`<div class="shp-who"><b>${ic('store','sm')} ${esc(nsh.n)}${multi?` <span class="xs mute">(المحل الجاي)</span>`:''}</b>${shopPhone(nsh)?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(shopPhone(nsh))}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(shopLine(nsh))}</span></div>`;
-  const contact=del?contactRow(lead.phone,lead.addr):`<div class="acts">${callB(shopPhone(nsh),'اتصل بالمحل')}${waB(shopPhone(nsh))}${mapB(nsh.addr)}</div>`;
-  return `<div class="shp ${del?'del':'pk'}"><button class="shp-b" data-act="ship-open" data-id="${s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}">
-  <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span><b class="num shp-no">#${nof(trackNo(lead))}</b>${t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
-  ${who}
-  <div class="shp-st"><div><b class="num">${n(items)}</b><span>صنف</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(lead))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>أجرك</span></div></div>
+  const contact=del?contactRow(lead.phone,lead.addr,lead,L):`<div class="acts">${callB(shopPhone(nsh),'اتصل بالمحل')}${waB(shopPhone(nsh))}${mapB(nsh.addr)}</div>`;
+  const cp=!!s.compact,tag=cp?'div':'button';
+  return `<div class="shp ${del?'del':'pk'}"><${tag} class="shp-b"${cp?' style="cursor:default"':` data-act="${s.act||'ship-open'}" data-id="${s.act?lead.id:s.k}" aria-label="تفاصيل الشحنة ${nof(trackNo(lead))}"`}>
+  <div class="sg"><span class="pill ${del?'ok':'info'}">${ic(del?'door':'box','sm')}${del?'توصيل':'استلام'}</span><b class="num shp-no">#${nof(trackNo(lead))}</b>${s.fin?(s.slaPill||''):t0?timer(t0,sla,del?'سلّم':'وصّل'):''}</div>
+  ${cp?'':who}
+  <div class="shp-st"><div><b class="num">${n(items)}</b><span>صنف</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(lead))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>${s.fin?'أجره':'أجرك'}</span></div></div>
   ${multi?`<div class="xs mute" style="margin-top:6px">${n(L.length)} محلات: ${shops.map(esc).join(' + ')}</div>`:''}
   ${!del&&multi?`<div class="prg"><i style="width:${Math.round(s.done/L.length*100)}%"></i></div><div class="xs mute">اتجمّع ${n(s.done)} من ${n(L.length)} محلات</div>`:''}
-  ${ic('go','shp-go')}</button>
-  <div class="shp-c">${contact}</div></div>`;
+  ${cp?'':ic('go','shp-go')}</${tag}>
+  ${cp?'':`<div class="shp-c">${contact}</div>`}</div>`;
 }
 
 /* ---------- هيدر المندوب: عدد الشحنات ---------- */
@@ -3245,11 +3252,11 @@ function shopsBlock(L){
   return `<div class="h-sec"><h2>${L.length>1?'المحلات':'المحل'}</h2></div>`+L.map(o=>{const sh=shopBy(o.shopId),ph=shopPhone(sh);
     return `<div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div>${ph?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(ph)}</div>`:''}</div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>`}).join('');
 }
-function custBlock(lead){
+function custBlock(lead,L){
   return `<div class="h-sec"><h2>العميل</h2></div><div class="card"><b>${ic('user','sm')} ${esc(lead.name||'عميل')}</b>${lead.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(lead.phone)}</div>`:''}
   <div class="sm mute" style="margin-top:2px">${esc(placeBy(lead.placeId).n)} · ${n(lead.km)} كم</div>
   <div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(lead))}</b></div></div>
-  ${contactRow(lead.phone,lead.addr)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}</div>`;
+  ${contactRow(lead.phone,lead.addr,lead,L)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}</div>`;
 }
 function itemsBlock(L){
   const multi=L.length>1,cash=L.reduce((a,o)=>a+o.total,0);
@@ -3258,7 +3265,7 @@ function itemsBlock(L){
 }
 function delivBlock(s){
   const {L,lead}=s,v=payV(lead),t0=lead.t.out||lead.t.picked;
-  return shopsBlock(L)+custBlock(lead)+itemsBlock(L)+`<div class="h-sec"><h2>التسليم</h2></div>
+  return shopsBlock(L)+custBlock(lead,L)+itemsBlock(L)+`<div class="h-sec"><h2>التسليم</h2></div>
   <div class="card" style="border-color:var(--gold)"><div class="sg"><span class="pill ok">${ic('door','sm')}رايح للعميل</span>${timer(t0,lead.etaCust||slaDel(lead),'سلّم')}</div>
   ${dmap(lead,'courier')}${orderBadgeRow(lead)}
   <div class="kv" style="margin-top:8px"><span>طريقة الدفع</span><b>${PAYV[v].n}</b></div>
@@ -3858,7 +3865,7 @@ function oOrderPage(o){
   <div class="h-sec"><h2>المحل</h2></div>
   <div class="card"><div class="sg">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${esc(shopLine(sh))}</div></div></div><div class="acts" style="margin-top:8px">${callB(ph,'اتصل بالمحل')}${waB(ph)}${mapB(sh.addr)}</div></div>
   <div class="h-sec"><h2>العميل</h2></div>
-  <div class="card"><b>${esc(o.name||'عميل')}</b>${o.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(o.phone)}</div>`:''}<div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b></div></div>${contactRow(o.phone,o.addr)}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}</div>
+  <div class="card"><b>${esc(o.name||'عميل')}</b>${o.phone?`<div class="sm mute num" dir="ltr" style="text-align:start">${esc(o.phone)}</div>`:''}<div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(o))}</b></div></div>${contactRow(o.phone,o.addr,o,[o])}${o.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(o.note)}</span></div>`:''}</div>
   <div class="h-sec"><h2>تفاصيل الأوردر</h2><small>${n(itemN(o))} صنف</small></div>
   <div class="card">${o.items.map(i=>`<div class="kv"><span><b class="num" dir="ltr">${n(i.q)}×</b> ${esc(i.n)}${i.fr?` <small class="mute">(منهم ${n(i.fr)} ببلاش)</small>`:''}</span><b class="num">${money(i.p*(i.q-(i.fr||0)))}</b></div>`).join('')}
   <div class="kv"><span>رسوم التوصيل</span><b class="num">${money(o.fee||0)}</b></div><div class="kv"><span><b>الإجمالي</b></span><b class="num">${money(o.total)}</b></div><div class="kv"><span>طريقة الدفع</span><b>${PAYV[payV(o)].n}</b></div>
@@ -3896,6 +3903,38 @@ function oOrders(){
   }
   return bar+oShopsList();
 }
+function cashShipRow(g){
+  const M=60000,mins=ms=>Math.max(1,Math.round(ms/M));
+  const st=o=>{const m={};ordStages(o).forEach(x=>m[x.k]=x);return m};
+  const info=g.L.map(o=>{const m=st(o),dl=m.del,prepLate=m.prep&&m.prep.late?m.prep:null,pickLate=m.pick&&m.pick.late?m.pick:null;return{o,m,dl,prepLate,pickLate,late:!!(dl&&dl.late)}});
+  const worst=info.filter(x=>x.dl).reduce((a,b)=>!a||(b.dl.d-b.dl.sla)>(a.dl.d-a.dl.sla)?b:a,null);
+  const stP=(x,big)=>!x?'':x.late?pill('متأخر '+n(mins(x.d-x.sla))+' د','bad'):pill(x.d<x.sla-M?'قبل الميعاد بـ '+n(mins(x.sla-x.d))+' د':'في الميعاد','ok');
+  const pcs=g.L.reduce((a,o)=>a+itemN(o),0),cash=g.L.reduce((a,o)=>a+o.total,0),pay=g.L.reduce((a,o)=>a+(o.courierPay||0),0),o0=g.L[0];
+  const anyLate=info.some(x=>x.late||x.prepLate);
+  const shopBlocks=info.map(x=>{const o=x.o,sh=shopBy(o.shopId);
+    let why='';
+    if(x.prepLate)why=`التأخير كان من ${esc(sh.n)}: التحضير خد ${n(mins(x.prepLate.d))} د من ${n(mins(x.prepLate.sla))} د`;
+    else if(x.late)why=x.pickLate?`التأخير كان في استلام الشحنة من ${esc(sh.n)}`:'التأخير كان في الطريق مش من المحل';
+    return `<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${esc(sh.n)}</b><span class="sm num" style="font-weight:700">${n(itemN(o))} ${itemN(o)>2?'قطع':'قطعة'}</span></div>
+    <div class="sm mute num" style="margin-top:3px">كاش ${money(o.total)} · أجره ${money(o.courierPay||0)}</div>
+    ${x.dl?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="sm" style="font-weight:700">التوصيل ${n(mins(x.dl.d))} دقيقة</span>${stP(x.dl)}</div>`:`<div class="sm mute" style="margin-top:6px">لسه ماتسلّمتش</div>`}
+    ${why?`<div class="sm" style="margin-top:5px;color:var(--bad,#B3261E);font-weight:700">${why}</div>`:''}</div>`}).join('');
+  const sum=anyLate&&g.multi?(()=>{const c=info.filter(x=>x.prepLate);return c.length?`<div class="sm" style="margin-top:14px;color:var(--bad,#B3261E);font-weight:800">التأخير كان من ${c.map(x=>esc(shopBy(x.o.shopId).n)).join(' و')}</div>`:''})():'';
+  return `<div class="shp del" style="cursor:default"><div class="shp-b" style="cursor:default">
+  <div class="sg"><span class="pill ok">${ic('door','sm')}توصيل</span><b class="num shp-no">#${nof(trackNo(o0))}</b>${worst?stP(worst.dl):''}</div>
+  <div class="shp-st"><div><b class="num">${n(pcs)}</b><span>قطعة</span></div><div><b class="num">${money(cash)}</b><span>${isEpay(payV(o0))?'تحويل':'كاش'}</span></div><div><b class="num">${money(pay)}</b><span>أجره</span></div></div>
+  ${shopBlocks}${sum}<div class="xs mute" style="margin-top:12px">${tm(g.at)}</div></div></div>`;
+}
+function cashDetail(c,D){
+  const d=courierDay(c.id,D),kp=(l,v,x='')=>`<div class="kpi"><small>${l}</small><b class="num">${v}</b>${x}</div>`;
+  const dl=d.L.map(o=>ordStages(o).find(x=>x.k==='del')).filter(Boolean),lateN=d.G.filter(g=>g.L.some(o=>{const x=ordStages(o).find(y=>y.k==='del');return x&&x.late})).length;
+  let h=`<button class="back" data-act="cash-det-back">${ic('back')}الكاش</button>
+  <div class="card"><div class="utop"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div class="grow"><b style="font-size:19px">${esc(c.n)}</b><div class="sm mute">${D===dayKey(nowTs())?'النهارده':D} · ${VEH[c.veh].n}</div></div></div></div>
+  <div class="kpis">${kp('الشحنات',n(d.sh),`<div class="xs mute">${n(d.L.length)} أوردر${d.mu?' · '+n(d.mu)+' متعددة المحلات':''}</div>`)}${kp('في الميعاد',n(d.sh-lateN),`<div class="xs mute">من ${n(d.sh)}</div>`)}${kp('متأخرة',n(lateN))}${kp('المفروض يسلّمه',money(d.exp+d.ev))}${kp('أجره',money(d.pay))}${kp('كاش اتقفل',d.h?money(d.h.amt):'—')}</div>
+  <div class="h-sec" style="margin-top:14px"><h2 style="font-size:16px">شحنات اليوم</h2><small>${n(d.sh)}</small></div>`;
+  h+=d.G.length?d.G.map(cashShipRow).join(''):empty('cash','مفيش شحنات');
+  return h;
+}
 function oCash(){
   const days=[...new Set(S.orders.filter(o=>o.status==='delivered'&&o.courierId).map(o=>dayKey(o.t.delivered)))].sort().reverse();
   if(!days.length)return `<div style="padding-top:40px">${empty('cash','لسه مفيش كاش للمراجعة')}</div>`;
@@ -3919,14 +3958,38 @@ function oCash(){
   }).join('');
 }
 function stmtText(sh,st,D){return `كشف تسوية ${sh.n}\nلحد: ${D}\n`+st.pay.filter(o=>o.status==='delivered').map(o=>`طلب ${n(o.no)}: بضاعة ${money(o.goods)}${o.comm?` − عمولة ${money(o.comm)}`:''}`).join('\n')+`\nإجمالي البضاعة: ${money(st.goods)}\nالعمولة: ${money(st.comm)}\n${st.ret?`رسوم رجوع: ${money(st.ret)}\n`:''}الصافي: ${money(st.net)}`}
+const stlShips=st=>new Set(st.pay.filter(o=>o.status==='delivered').map(o=>o.grp||o.id)).size;
+function stlShipRows(L){
+  const m=new Map();L.forEach(o=>{const k=o.grp||o.id;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});
+  return [...m.values()].map(G=>{const o0=G[0],dl=G.filter(o=>o.status==='delivered'),rt=G.filter(o=>o.status==='returned'),pcs=G.reduce((a,o)=>a+itemN(o),0),gd=dl.reduce((a,o)=>a+o.goods,0),rf=rt.reduce((a,o)=>a+(o.retFee||0),0),at=Math.max(...G.map(o=>o.t.delivered||o.t.returned||0));
+    return `<button class="card orow" data-act="oo-open" data-id="${o0.id}"><div class="sg"><b class="num">#${nof(trackNo(o0))}</b>${dl.length?pill('اتسلّم','ok'):pill('رجع','bad')}<span class="sm mute" style="margin-inline-start:auto">${tm(at)}</span></div>
+    <div class="shp-who" style="margin-top:8px"><b>${ic('user','sm')} ${esc(o0.name||'عميل')}</b>${o0.phone?`<span class="sm mute num" dir="ltr" style="text-align:start">${esc(o0.phone)}</span>`:''}<span class="sm mute">${ic('pin','sm')} ${esc(orderAddr(o0))}</span></div>
+    <div class="kv" style="margin-top:8px"><span style="font-size:17px;font-weight:800">${n(G.length)} ${G.length>2?'أوردرات':'أوردر'} · ${n(pcs)} ${pcs>2?'قطع':'قطعة'}</span><b class="num" style="font-size:19px">${dl.length?money(gd):'رسوم رجوع '+money(rf)}</b></div></button>`}).join('');
+}
+function stlDetail(sh){
+  const st=shopStatement(sh.id),T=dayKey(nowTs()),kp=(l,v,x='')=>`<div class="kpi"><small>${l}</small><b class="num">${v}</b>${x}</div>`;
+  const days={};st.pay.forEach(o=>{const D=dayKey(o.status==='delivered'?o.t.delivered:o.t.returned);(days[D]||(days[D]=[])).push(o)});
+  const past=stlList().filter(x=>x.shopId===sh.id).sort((a,b)=>b.at-a.at).slice(0,8);
+  let h=`<button class="back" data-act="stl-det-back">${ic('back')}التسوية</button>
+  <div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,44)}<div style="flex:1;min-width:0"><b style="font-size:19px">${esc(sh.n)}</b><div class="sm mute">${st.pay.length?`${n(st.cnt)} أوردر · ${n(stlShips(st))} شحنة${st.from?` · من ${dayKey(st.from)}`:''}`:'مفيش حاجة للتسوية'}</div></div></div></div>`;
+  if(st.pay.length){
+    h+=`<div class="kpis">${kp('تسوية مبيعات المحل',money(st.goods),`<div class="xs mute">${n(stlShips(st))} شحنة · ${n(st.cnt)} أوردر</div>`)}${kp('عمولة '+(st.pay.some(o=>o.comm)?'٥٪':'(فترة مجانية)'),'− '+money(st.comm))}${kp('رسوم رجوع',st.ret?'− '+money(st.ret):'٠')}${kp('الصافي للمحل',money(st.net))}</div>`;
+    h+=`<div class="card" style="margin-top:10px"><div class="kv"><span>حالة التسوية</span><b>مستنية الدفع</b></div>${st.held.length?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${n(st.held.length)} ${st.held.length>2?'أوردرات':'أوردر'} بضاعتها ${money(st.heldGoods)} فلوسها لسه ماوصلتناش (كاش عند المندوب أو تحويل بيتراجع). تقدر تسوّي دلوقتي أو تستنى.</span></div>`:''}<div class="grid2" style="margin-top:8px"><button class="btn ghost sm" data-act="copy-stmt" data-id="${sh.id}">${ic('copy','sm')}انسخ الكشف</button><button class="btn pri sm" data-act="pay-shop" data-id="${sh.id}">سجّل الدفع</button></div></div>`;
+    h+=Object.keys(days).sort().reverse().map(D=>{const L=days[D].slice().sort((a,b)=>b.no-a.no),dl=L.filter(o=>o.status==='delivered'),sp=new Set(dl.map(o=>o.grp||o.id)).size;
+      return `<div class="h-sec" style="margin-top:14px"><h2 style="font-size:16px">${D===T?'النهارده':D}</h2><small>${n(sp)} شحنة · ${n(dl.length)} أوردر · ${money(dl.reduce((a,o)=>a+o.goods,0))}</small></div>`+stlShipRows(L)}).join('');
+  }
+  if(past.length)h+=`<div class="h-sec" style="margin-top:18px"><h2>تحويلات التسوية السابقة</h2><small>${n(past.length)}</small></div>`+past.map(stlCardO).join('');
+  return h;
+}
 function oSettle(){
+  if(S.ui.stlDet){const dsh=shopBy(S.ui.stlDet);if(dsh)return stlDetail(dsh);S.ui.stlDet=null}
   const D=dayKey(nowTs());
   return `<div class="h-sec"><h2>تسوية المحلات</h2><small>في أي وقت</small></div><div class="note">${ic('clock')}<span>انت اللي بتحدد تسوّي إمتى. الكشف بيجمع كل أوردرات المحل اللي لسه ماتدفعتش. أي أوردر جديد بعد التسوية بيروح للي بعدها.</span></div>`+
   (S.shops.map(sh=>{
     const st=shopStatement(sh.id);if(!st.pay.length)return'';
-    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${n(st.cnt)} أوردر${st.from?` · من ${dayKey(st.from)}`:''}</div></div><b class="num" style="font-size:18px;color:var(--palm-d)">${money(st.net)}</b></div>
-    <div class="kv" style="margin-top:8px"><span class="sm">بضاعة</span><span class="num">${money(st.goods)}</span></div><div class="kv"><span class="sm">عمولة ${st.pay.some(o=>o.comm)?'٥٪':'(فترة مجانية)'}</span><span class="num">− ${money(st.comm)}</span></div>${st.ret?`<div class="kv"><span class="sm">رسوم رجوع</span><span class="num">− ${money(st.ret)}</span></div>`:''}${st.held.length?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${n(st.held.length)} ${st.held.length>2?'أوردرات':'أوردر'} بضاعتها ${money(st.heldGoods)} فلوسها لسه ماوصلتناش (كاش عند المندوب أو تحويل بيتراجع). تقدر تسوّي دلوقتي أو تستنى.</span></div>`:''}
-    <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" data-act="copy-stmt" data-id="${sh.id}">${ic('copy','sm')}انسخ الكشف</button><button class="btn pri sm" data-act="pay-shop" data-id="${sh.id}">سجّل الدفع</button></div></div>`}).join('')||empty('wallet','مفيش حاجة للتسوية دلوقتي'))+stlOwnerList();
+    const tdS=new Set(S.orders.filter(o=>o.shopId===sh.id&&o.status==='delivered'&&dayKey(o.t.delivered)===D).map(o=>o.grp||o.id)).size;
+    return `<div class="card"><button class="uopen" data-act="stl-det" data-id="${sh.id}" aria-label="تفاصيل تسوية ${esc(sh.n)}"><div class="utop">${logo(sh,38)}<div class="grow"><b style="font-size:20px">${esc(sh.n)}</b></div>${ic('go','sm')}</div></button>
+    <div class="kv" style="margin-top:8px;font-weight:700"><span>شحنات النهارده</span><span class="num">${n(tdS)}</span></div><div class="kv" style="font-weight:700"><span>تسوية مبيعات المحل</span><span class="num">${money(st.goods)}</span></div><div class="kv" style="font-weight:700"><span>عمولة</span><span class="num">${st.pay.some(o=>o.comm)?'− '+money(st.comm):'فترة مجانية'}</span></div></div>`}).join('')||empty('wallet','مفيش حاجة للتسوية دلوقتي'))+stlOwnerList();
 }
 function cfgNum(path,label,suf='',step='any'){return `<label class="fld"><span>${label}</span><input class="inp" type="number" inputmode="decimal" step="${step}" min="0" value="${getP(S.cfg,path)}" data-bind="cfg" data-path="${path}">${suf?`<span class="xs mute" style="margin-top:3px">${suf}</span>`:''}</label>`}
 function oAdmin(){
@@ -4195,6 +4258,8 @@ const AN={
  'oo-back':()=>{S.ui.oOrd=null;render(true)},
  'u-bl':d=>{const u=userBy(d.id);if(!u)return;const on=!u.bl,go=()=>{if(LIVE)return lv(()=>admRpc('admin_set_blacklist',{p_user:u.id,p_on:on}),on?'اتحط في البلاك ليست':'اتشال من البلاك ليست');u.bl=on;save();render();toast(on?'اتحط في البلاك ليست':'اتشال من البلاك ليست')};
    on?confirmSheet('بلاك ليست؟',esc(u.n)+' مش هيقدر يطلب أوردرات لحد ما تشيله.','حطه في البلاك ليست',()=>{closeSheet();go()},true):go()},
+ 'stl-det':d=>{S.ui.stlDet=d.id;render(true);scrollTo(0,0)},'stl-det-back':()=>{S.ui.stlDet=null;render(true)},
+ 'cash-det':d=>{S.ui.cashDet={c:d.c,d:d.d};render(true);scrollTo(0,0)},'cash-det-back':()=>{S.ui.cashDet=null;render(true)},
  'u-susp':d=>{const u=userBy(d.id);if(!u)return;const on=!u.susp,go=()=>{if(LIVE)return lv(()=>admRpc('admin_set_suspend',{p_user:u.id,p_on:on}),on?'اتوقف الحساب مؤقتًا':'اتشال الإيقاف');u.susp=on;save();render();toast(on?'اتوقف الحساب مؤقتًا':'اتشال الإيقاف')};
    on?confirmSheet('إيقاف الحساب؟',esc(u.n)+' هيتوقف مؤقتًا: مش هيقدر يطلب ولا يقبل أوردرات لحد ما ترجّعه. ده غير البلاك ليست.','أوقف الحساب',()=>{closeSheet();go()},true):go()},
  'cr-edit':d=>{const c=courBy(d.id);if(!c)return;S.ui.crId=c.id;CR={veh:c.veh,margin:c.margin>=0&&c.margin!=null?c.margin:'',cap:c.cap>0?c.cap:''};crSheet(d.id)},
