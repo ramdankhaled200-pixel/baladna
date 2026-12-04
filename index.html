@@ -801,7 +801,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796395314';
+const BUILD='1796395919';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -1185,7 +1185,7 @@ function liveLogout(expired){
 }
 
 /* ---------- رسائل الأخطاء ---------- */
-const ERR={bad_loc:'الموقع مش مظبوط. جرّب تاني',exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'وصلت للحد الأقصى. شيل حاجة قديمة الأول أو استنى شوية',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
+const ERR={bad_loc:'الموقع مش مظبوط. جرّب تاني',exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'وصلت للحد الأقصى. شيل حاجة قديمة الأول أو استنى شوية',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',suspended:'حسابك موقوف مؤقتًا. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
  shop_closed:'المحل مقفول دلوقتي',place:'المنطقة مش متاحة',empty:'السلة فاضية',product:'في منتج من اللي طلبته مبقاش متاح. راجع السلة',
  addr:'اكتب عنوانك الأول: رقم البيت وأقرب علامة',not_allowed:'مش مسموح بالإجراء ده',proof_required:'لازم ترفع سكرين شوت التحويل الأول',settle_locked:'التأكيد اتقفل. اطلب من الأونر يفتحه تاني',settle_closed:'مهلة الـ ٤ دقايق خلصت واتأكدت التسوية تلقائي',not_ready:'الأوردر مش جاهز أو مندوب تاني استلمه',
  veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الفلوس اللي معاك (كاش وتحويلات لسه بتتراجع) وصلت للحد. سلّم الأول',pay_proof_required:'صوّر شاشة تحويل العميل الأول',not_closed:'اقفل كاش المندوب الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
@@ -3342,6 +3342,7 @@ function grpSheet(){
 }
 function grpSend(){
   const A=allCarts(),u=me();if(A.length<2)return;
+  if(!LIVE&&u.susp){toast('حسابك موقوف مؤقتًا. كلّم الدعم',true);return}
   if(!LIVE&&typeof blocked==='function'&&blocked(u)){toast('حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',true);return}
   if(!(u.addr&&u.addr.house&&u.addr.lm)){closeSheet();addrSheet('order');return}
   if(A.some(x=>!x.sh.open)){toast('في محل مقفول دلوقتي. شيله من الطلب',true);return}
@@ -3972,23 +3973,25 @@ function uStats(u){
   const cnt={};dl.forEach(o=>cnt[o.shopId]=(cnt[o.shopId]||0)+1);const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   return{O,dl,spend,avg:dl.length?Math.round(spend/dl.length):0,last:O.length?Math.max(...O.map(o=>o.t.placed||0)):0,ret:returnsOf(u),fav:fav&&shopBy(fav[0])?shopBy(fav[0]).n:'—',c,sh};
 }
+const uModB=u=>`<button class="btn ${u.susp?'dng':'ghost'} sm" data-act="u-susp" data-id="${u.id}">${u.susp?'شيل الإيقاف':'إيقاف الحساب'}</button><button class="btn ${u.bl?'dng':'ghost'} sm" data-act="u-bl" data-id="${u.id}">${u.bl?'شيل من البلاك ليست':'حطه في البلاك ليست'}</button>`;
+const uSt=u=>`${u.susp?pill('إيقاف مؤقت','warn'):''}${u.bl?pill('بلاك ليست','bad'):blocked(u)?pill('موقوف','bad'):''}`;
 function uCard(u){
   const st=uStats(u),c=st.c,sh=st.sh;let line;
   if(c){const d=courierDay(c.id,dayKey(nowTs()));line=`${n(d.sh)} توصيلة النهارده · كاش معاه ${money(cashInHand(c.id))}`}
   else if(sh){const td=S.orders.filter(o=>o.shopId===sh.id&&isTodayO(o));line=`${n(td.length)} أوردر النهارده · ${money(td.reduce((a,o)=>a+o.total,0))}`}
   else line=st.O.length?`${n(st.O.length)} أوردر · صرف ${money(st.spend)}`:'لسه ما طلبش';
-  return `<div class="card ucard"><button class="uopen" data-act="u-open" data-id="${u.id}" aria-label="تفاصيل ${esc(u.n)}"><div class="utop">${avatar(u)}<div class="grow"><b>${esc(u.n)}</b><div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.ph||'')}</span></div></div>${blocked(u)?pill('موقوف','bad'):''}${ic('go','sm')}</button>
+  return `<div class="card ucard"><button class="uopen" data-act="u-open" data-id="${u.id}" aria-label="تفاصيل ${esc(u.n)}"><div class="utop">${avatar(u)}<div class="grow"><b>${esc(u.n)}</b><div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.ph||'')}</span></div></div>${uSt(u)}${ic('go','sm')}</button>
   <div class="urol">${uRolePills(u)}</div><div class="sm mute" style="margin-top:8px">${line}</div>
-  <div class="acts" style="margin-top:10px"><button class="btn pri sm" data-act="u-edit" data-id="${u.id}" style="font-size:17px;font-weight:800">${ic('sliders')}تعديل</button><button class="btn ghost sm" data-act="u-open" data-id="${u.id}">التفاصيل</button></div></div>`;
+  <div class="acts" style="margin-top:10px"><button class="btn pri sm" style="flex:2 1 0" data-act="u-edit" data-id="${u.id}">${ic('sliders','sm')}تعـــــديل</button><button class="btn ghost sm" style="flex:1 1 0" data-act="u-open" data-id="${u.id}">التفاصيل</button></div><div class="acts" style="margin-top:8px">${uModB(u)}</div></div>`;
 }
 function uDetail(u){
   const st=uStats(u),c=st.c,sh=st.sh,D=dayKey(nowTs()),kp=(l,v,x='')=>`<div class="kpi"><small>${l}</small><b class="num">${v}</b>${x}</div>`;
   let h=`<button class="back" data-act="u-back">${ic('back')}المستخدمين</button>
-  <div class="card"><div class="utop">${avatar(u)}<div class="grow"><b style="font-size:19px">${esc(u.n)}</b><div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.ph||'')}</span></div>${u.mail?`<div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.mail)}</span></div>`:''}</div>${blocked(u)?pill('موقوف','bad'):''}</div>
+  <div class="card"><div class="utop">${avatar(u)}<div class="grow"><b style="font-size:19px">${esc(u.n)}</b><div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.ph||'')}</span></div>${u.mail?`<div class="sm mute"><span dir="ltr" style="unicode-bidi:isolate">${esc(u.mail)}</span></div>`:''}</div>${uSt(u)}</div>
   <div class="urol" style="margin-top:12px">${uRolePills(u)}</div>
   ${u.addr&&u.addr.lm?`<div class="sm mute" style="margin-top:10px">${ic('pin','sm')} ${esc(addrTxt(u.addr))}</div>`:''}
   ${u.since?`<div class="sm mute" style="margin-top:6px">مسجّل من ${dtf.format(u.since)}</div>`:''}
-  <button class="btn pri blk" style="margin-top:12px" data-act="u-edit" data-id="${u.id}">${ic('sliders','sm')}تعديل الدور والمركبة</button>${u.ph?`<div class="acts" style="margin-top:8px">${callB(u.ph,'اتصل')}${waB(u.ph)}</div>`:''}</div>`;
+  <button class="btn pri blk" style="margin-top:12px" data-act="u-edit" data-id="${u.id}">${ic('sliders','sm')}تعـــــديل الدور والمركبة</button>${u.ph?`<div class="acts" style="margin-top:8px">${callB(u.ph,'اتصل')}${waB(u.ph)}</div>`:''}</div>`;
   if(c){const d=courierDay(c.id,D),all=S.orders.filter(o=>o.status==='delivered'&&o.courierId===c.id),cash=cashInHand(c.id),cap=capOf(c);
     h+=`<div class="h-sec"><h2>المندوب</h2>${pill(c.svc?'في الخدمة':'مش في الخدمة',c.svc?'ok':'')}</div><div class="kpis">${kp('سلّم النهارده',n(d.sh))}${kp('أجره النهارده',money(d.pay))}${kp('كاش معاه',money(cash),`<div class="xs mute">من ${money(cap)}</div>`)}${kp('تقييمه',rtAvg(c)?n(rtAvg(c))+' ★':'—',`<div class="xs mute">${n(c.rt?c.rt[1]:0)} تقييم</div>`)}${kp('كل توصيلاته',n(all.length))}${kp('شحنات معاه دلوقتي',n(courShips(c).length))}</div>
     <div class="card"><div class="kv"><span>المركبة</span><b>${VEH[c.veh].n}</b></div><div class="kv"><span>هامش أجره للأوردر</span><b class="num">${money(c.margin>=0&&c.margin!=null?c.margin:S.cfg.margin)}${c.margin>=0&&c.margin!=null?' (خاص)':''}</b></div><div class="kv"><span>حد الكاش</span><b class="num">${money(cap)}${c.cap>0?' (خاص)':''}</b></div><button class="btn ghost blk sm" style="margin-top:8px" data-act="cr-edit" data-id="${c.id}">${ic('sliders','sm')}إدارة الهامش وحد الكاش</button></div>`}
@@ -3997,8 +4000,8 @@ function uDetail(u){
     <div class="card"><button class="chip ${sh.ver?'on':''}" data-act="ver-toggle" data-s="${sh.id}" aria-pressed="${!!sh.ver}">${ic('verified','sm')}موثّق</button></div>`}
   const asCust=!c&&!sh||st.O.length>0;
   if(asCust)h+=`<div class="h-sec"><h2>كعميل</h2></div><div class="kpis">${kp('أوردراته',n(st.O.length))}${kp('اتسلّم',n(st.dl.length))}${kp('صرف',money(st.spend))}${kp('متوسط الأوردر',st.dl.length?money(st.avg):'—')}${kp('آخر أوردر',st.last?tm(st.last):'—')}${kp('رجّع بسببه',n(st.ret))}</div>
-  <div class="card"><div class="kv"><span>أكتر محل بيطلب منه</span><b>${esc(st.fav)}</b></div><div class="kv"><span>حالة الحساب</span><b>${blocked(u)?'موقوف عن الطلب':'شغّال'}</b></div><div class="acts" style="margin-top:8px"><button class="btn ${u.bl?'dng':'ghost'} sm" data-act="u-bl" data-id="${u.id}">${u.bl?'شيل من البلاك ليست':'حطه في البلاك ليست'}</button></div></div>`;
-  else h+=`<div class="card"><div class="acts"><button class="btn ${u.bl?'dng':'ghost'} sm" data-act="u-bl" data-id="${u.id}">${u.bl?'شيل من البلاك ليست':'حطه في البلاك ليست'}</button></div></div>`;
+  <div class="card"><div class="kv"><span>أكتر محل بيطلب منه</span><b>${esc(st.fav)}</b></div><div class="kv"><span>حالة الحساب</span><b>${u.susp?'موقوف مؤقتًا':blocked(u)?'موقوف عن الطلب':'شغّال'}</b></div><div class="acts" style="margin-top:8px">${uModB(u)}</div></div>`;
+  else h+=`<div class="card"><div class="acts">${uModB(u)}</div></div>`;
   const rec=st.O.slice().sort((a,b)=>(b.t.placed||0)-(a.t.placed||0)).slice(0,5);
   if(rec.length)h+=`<div class="h-sec"><h2>آخر أوردراته</h2></div>`+rec.map(o=>oRow(o,true)).join('');
   return h;
@@ -4007,6 +4010,7 @@ function uEditSheet(u){
   const c=u.courId?courBy(u.courId):null,sh=u.shopId?shopBy(u.shopId):null,r=(k,on,t,sub)=>`<button class="row" data-act="u-edit-role" data-id="${u.id}" data-r="${k}"><div class="grow"><div class="t">${t}</div><div class="m">${sub}</div></div>${on?pill('مفعّل','ok'):pill('مش مفعّل','')}</button>`;
   openSheet('تعديل '+esc(u.n),`<div class="sm mute" style="margin-bottom:8px">الدور</div><div class="list" style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
   <div class="row"><div class="grow"><div class="t">عميل</div><div class="m">كل الحسابات عملاء دايمًا</div></div>${pill('ثابت','')}</div>
+  ${u.owner?`<div class="row"><div class="grow"><div class="t">مالك</div><div class="m">حسابك الأساسي. بيشوف كل الأوضاع</div></div>${pill('ثابت','dark')}</div>`:''}
   ${r('shop',!!sh,'محل',sh?esc(sh.n)+' (دوس يشيل الدور)':'دوس واختار المحل')}
   ${r('courier',!!c,'مندوب',c?VEH[c.veh].n+' (دوس يشيل الدور)':'دوس واختار المركبة')}
   <button class="row" data-act="u-edit-sup" data-id="${u.id}"><div class="grow"><div class="t">مشرف</div><div class="m">لسه ما اتحددتش صلاحياته</div></div>${pill('قريبًا','')}</button></div>
@@ -4191,6 +4195,8 @@ const AN={
  'oo-back':()=>{S.ui.oOrd=null;render(true)},
  'u-bl':d=>{const u=userBy(d.id);if(!u)return;const on=!u.bl,go=()=>{if(LIVE)return lv(()=>admRpc('admin_set_blacklist',{p_user:u.id,p_on:on}),on?'اتحط في البلاك ليست':'اتشال من البلاك ليست');u.bl=on;save();render();toast(on?'اتحط في البلاك ليست':'اتشال من البلاك ليست')};
    on?confirmSheet('بلاك ليست؟',esc(u.n)+' مش هيقدر يطلب أوردرات لحد ما تشيله.','حطه في البلاك ليست',()=>{closeSheet();go()},true):go()},
+ 'u-susp':d=>{const u=userBy(d.id);if(!u)return;const on=!u.susp,go=()=>{if(LIVE)return lv(()=>admRpc('admin_set_suspend',{p_user:u.id,p_on:on}),on?'اتوقف الحساب مؤقتًا':'اتشال الإيقاف');u.susp=on;save();render();toast(on?'اتوقف الحساب مؤقتًا':'اتشال الإيقاف')};
+   on?confirmSheet('إيقاف الحساب؟',esc(u.n)+' هيتوقف مؤقتًا: مش هيقدر يطلب ولا يقبل أوردرات لحد ما ترجّعه. ده غير البلاك ليست.','أوقف الحساب',()=>{closeSheet();go()},true):go()},
  'cr-edit':d=>{const c=courBy(d.id);if(!c)return;S.ui.crId=c.id;CR={veh:c.veh,margin:c.margin>=0&&c.margin!=null?c.margin:'',cap:c.cap>0?c.cap:''};crSheet(d.id)},
  'cr-veh':d=>{CR.margin=$('#cr-mg')?.value??CR.margin;CR.cap=$('#cr-cap')?.value??CR.cap;CR.veh=d.v;crSheet(S.ui.crId||d.id)},
  'cr-save':d=>{const c=courBy(d.id);if(!c)return;const mg=toLatin($('#cr-mg')?.value||'').trim(),cp=toLatin($('#cr-cap')?.value||'').trim();
