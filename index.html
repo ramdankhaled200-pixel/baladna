@@ -721,6 +721,15 @@ body.simple .btn{min-height:50px}
 .rts li.end>i{background:var(--gold);color:#16140E}
 .rts small{display:block}
 .rtm{margin:8px 0 0}
+
+.pyc{margin-top:12px}
+.pyg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pyo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:600 12.5px/1.3 inherit;text-align:center;cursor:pointer}
+.pyo.on{border-color:var(--gold);background:var(--gold-l)}
+.payl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.9rem}.payl .btn{margin-inline-start:auto}
+.pye{margin:8px 0 0;border-color:var(--gold)}
+.epb{margin:10px 0 0;border-color:var(--gold)}
+.epc{border-color:#E3A096}
 </style>
 </head>
 <body>
@@ -749,7 +758,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796380090';
+const BUILD='1796381962';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -873,7 +882,8 @@ const CFG0={
  round:true, margin:10, plat:3, minFee:10,
  comm:0.05, commCap:10, freeDays:40, freeOrders:300, retFee:15,
  sla:{bread:10,food:10,grocery:10,pharmacy:5,butcher:7,chicken:7,veg:10,sweets:10}, slaDel:15, slaDelGrocery:20,
- capNew:500, capTrusted:1000, capDays:14, demoHint:true, firstCap:300, firstDisc:10, support:''
+ capNew:500, capTrusted:1000, capDays:14, demoHint:true, firstCap:300, firstDisc:10, support:'',
+ xfer:{vc:{pct:.5,min:1,max:15},ip:{pct:.1,min:.5,max:20},win:180}
 };
 
 /* ============ بيانات وهمية ============ */
@@ -952,14 +962,14 @@ function cancelOrder(id){const o=ordBy(id);if(!o)return false;
   if(!L.length||!L.every(canCxl))return false;
   L.forEach(x=>{x.status='cancelled';x.t.cancelled=nowTs()});save();return true}
 const handClosed=(day,cid)=>!!S.hand[day+'|'+cid];
-function cashInHand(cid){return S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!handClosed(dayKey(o.t.delivered),cid)).reduce((a,o)=>a+o.total,0)}
+function cashInHand(cid){return S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!handClosed(dayKey(o.t.delivered),cid)&&!((o.pay==='vodafone_cash'||o.pay==='instapay')&&o.pok===true)).reduce((a,o)=>a+o.total,0)}
 const capOf=c=>c.tenure<S.cfg.capDays?S.cfg.capNew:S.cfg.capTrusted;
 const etaCustOf=(km,veh)=>Math.max(5,Math.ceil(km*({bike:8,moto:3}[veh]||4))+4);
 function acceptOrder(id,cid,eta){
   const o=ordBy(id),c=courBy(cid);if(!o||o.status!=='ready'||o.courierId)return'مندوب تاني قبل الأوردر ده';
   const act=S.orders.filter(x=>x.courierId===cid&&['placed','ready'].includes(x.status)),ks=new Set(act.map(x=>x.grp||x.id));
   if(ks.size>=2)return'عندك أوردرين مقبولين. استلمهم الأول';
-  if(cashInHand(cid)>=capOf(c))return'الكاش معاك وصل للحد. سلّم الكاش الأول';
+  if(cashInHand(cid)>=capOf(c))return'الفلوس اللي معاك (كاش وتحويلات لسه بتتراجع) وصلت للحد. سلّم الأول';
   const L=o.grp?S.orders.filter(x=>x.grp===o.grp&&['placed','ready'].includes(x.status)):[o];
   if(L.some(x=>x.courierId))return'مندوب تاني قبل الأوردر ده';
   if(L.some(x=>RANK[c.veh]<RANK[x.veh]))return'مركبتك مش مناسبة لحجم الأوردر ده';
@@ -991,8 +1001,10 @@ function deliver(id,codeIn){
   const o=ordBy(id);if(!o||o.status!=='picked')return'الأوردر مش معاك';
   const L=o.grp?S.orders.filter(x=>x.grp===o.grp&&!['rejected','cancelled'].includes(x.status)):[o];
   if(o.grp&&(!o.t.out||L.some(x=>['placed','ready'].includes(x.status))))return'ما ينفعش يتسلّم قبل ما تجمّع كل الأصناف وتبدأ التوصيل';
+  if(L.some(x=>x.status==='picked'&&(x.pay==='vodafone_cash'||x.pay==='instapay'))&&!(o.ph&&o.ph.pay))return'صوّر شاشة تحويل العميل الأول';
   if(toLatin(codeIn).trim()!==o.code)return'الكود غلط. اطلبه من العميل';
-  const t=nowTs();L.filter(x=>x.status==='picked').forEach(x=>{x.status='delivered';x.t.delivered=t;calcComm(x)});save();return null;
+  const t=nowTs(),W=((S.cfg.xfer&&+S.cfg.xfer.win)||180)*1000;L.filter(x=>x.status==='picked').forEach(x=>{x.status='delivered';x.t.delivered=t;calcComm(x);
+    if(x.pay==='vodafone_cash'||x.pay==='instapay')x.tc=!x.cok||Math.abs(t-x.cok)>W||(x.pat&&Math.abs(x.pat-x.cok)>W)});save();return null;
 }
 function returnOrder(id,reason,fault){
   const o=ordBy(id);if(!o||o.status!=='picked')return;
@@ -1012,16 +1024,16 @@ function shopStatement(shopId,D){
 }
 function courierDay(cid,D){
   const L=S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&dayKey(o.t.delivered)===D);
-  const exp=L.reduce((a,o)=>a+o.total,0),pay=L.reduce((a,o)=>a+o.courierPay,0);
+  const ep=o=>o.pay==='vodafone_cash'||o.pay==='instapay',ev=L.filter(o=>ep(o)&&o.pok===true).reduce((a,o)=>a+o.total,0),exp=L.reduce((a,o)=>a+o.total,0)-ev,e=L.filter(o=>ep(o)&&o.pok==null).reduce((a,o)=>a+o.total,0),pay=L.reduce((a,o)=>a+o.courierPay,0);
   const h=S.hand[D+'|'+cid],p=S.cpay[D+'|'+cid];
-  return{L,exp,pay,h,p,diff:h?h.amt-h.exp:0};
+  return{L,exp,e,ev,pay,h,p,diff:h?h.amt-h.exp:0};
 }
 function handState(D){const t=nowTs(),cut=atTime(dayStartFromKey(D),21,30),late=atTime(addDays(dayStartFromKey(D),1),1,0);return t<=cut?'ok':t<=late?'late':'over'}
 
 /* ============ تهيئة وبيانات أولية ============ */
 function seed(){
   const real=Date.now(),mm=minsOfDay(real),off=(mm<9*60||mm>21*60+15)?atTime(real,13,0)-real:0,t=real+off,sod=startOfDay(t);
-  S={v:1,off,seq:seq0,cfg:JSON.parse(JSON.stringify(CFG0)),shops:seedShops(t),cours:JSON.parse(JSON.stringify(COUR0)),orders:[],hand:{},cpay:{},shopPay:{},settles:[],
+  S={v:1,off,seq:seq0,cfg:{...JSON.parse(JSON.stringify(CFG0)),xfer:{...CFG0.xfer,vcNo:'01000000000',ipNo:'baladna@instapay'}},shops:seedShops(t),cours:JSON.parse(JSON.stringify(COUR0)),orders:[],hand:{},cpay:{},shopPay:{},settles:[],
      ui:{userId:null,cfgTab:'cost',role:'customer',tab:{customer:'home',shop:'home',courier:'work',owner:'today',},m2:1,shopId:'s1',courId:'c1',placeId:'p3',cat:'all',page:null,range:7,met:{},sort:'all',oAna:false,openShop:null,cart:{shopId:null,items:{}}}};
   S.users=seedUsers(t);
   const RT=[[287,61],[212,48],[329,75],[142,30],[168,38],[240,52],[96,22],[130,28],[150,34],[96,21],[0,0],[120,27]];S.shops.forEach((x,i)=>{x.rt=RT[i].slice();x.ver=x.id!=='s11';const a=SH_LM[x.id];x.addr={pid:a[0],house:'',floor:'',lm:a[1],lat:null,lng:null}});
@@ -1115,7 +1127,7 @@ function liveLogout(expired){
 const ERR={bad_loc:'الموقع مش مظبوط. جرّب تاني',exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'وصلت للحد الأقصى. شيل حاجة قديمة الأول أو استنى شوية',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
  shop_closed:'المحل مقفول دلوقتي',place:'المنطقة مش متاحة',empty:'السلة فاضية',product:'في منتج من اللي طلبته مبقاش متاح. راجع السلة',
  addr:'اكتب عنوانك الأول: رقم البيت وأقرب علامة',not_allowed:'مش مسموح بالإجراء ده',proof_required:'لازم ترفع سكرين شوت التحويل الأول',settle_locked:'التأكيد اتقفل. اطلب من الأونر يفتحه تاني',settle_closed:'مهلة الـ ٤ دقايق خلصت واتأكدت التسوية تلقائي',not_ready:'الأوردر مش جاهز أو مندوب تاني استلمه',
- veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الكاش معاك وصل للحد. سلّم الكاش الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
+ veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الفلوس اللي معاك (كاش وتحويلات لسه بتتراجع) وصلت للحد. سلّم الأول',pay_proof_required:'صوّر شاشة تحويل العميل الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
  not_yours:'الأوردر مش معاك',pending:'عندك طلب لسه مستني المراجعة',has_role:'عندك الدور ده بالفعل',bad_value:'القيمة مش صحيحة',not_admin:'مش مسموح',
  nothing:'مفيش حاجة تتدفع دلوقتي',not_found:'مش موجود',last_owner:'لازم يفضل مالك واحد على الأقل',net:'مفيش اتصال بالنت. جرّب تاني',
  bad_code:'الكود غلط. اطلبه من العميل',locked:'الكود اتقفل بعد محاولات كتير. كلّم صاحب المشروع',
@@ -1572,12 +1584,13 @@ function vCart(){
     <div class="kv"><span>المنتجات</span><b class="num">${money(T.goods)}</b></div>
     <div class="kv"><span>التوصيل <span class="sm mute">(${n(T.pl.km)} كم، ${VEH[T.veh].n})</span></span><b class="num">${money(T.fee)}</b></div>
     ${T.dF?`<div class="kv"><span>خصم أول طلب</span><b class="num" style="color:var(--ok)">− ${money(T.dF)}</b></div>`:''}${T.dC?`<div class="kv"><span>كوبون ${esc(cx().cpn.code)}</span><b class="num" style="color:var(--ok)">− ${money(T.dC)}</b></div>`:''}
-    <div class="kv tot"><span>الإجمالي كاش عند الاستلام</span><b class="num">${money(T.total)}</b></div>
+    <div class="kv tot"><span>${payTotLbl()}</span><b class="num">${money(T.total)}</b></div>
     <div class="kv" style="border:0"><span class="sm mute">${ic('clock','sm')}هيوصلك تقريبًا خلال</span><span class="sm num">${n(T.eta)} دقيقة</span></div>
   </div>
   ${isFirstOrder()&&S.cfg.firstCap?`<div class="note" style="margin-top:0">${ic('star')}<span>أول طلب ليك لحد ${money(S.cfg.firstCap)} (المنتجات والتوصيل). بعد أول توصيلة بيتفتح الحد.</span></div>`:''}
   ${cartExtras(T)}
-  <div style="padding:0 16px"><button class="btn pri blk" data-act="order-send">${ic('check')}أكّد الطلب</button><p class="sm mute" style="text-align:center;margin:8px 0 0">الدفع كاش للمندوب بعد ما تستلم. هتاخد كود تسليم.</p></div>${grpOffer()}${parkedBlock()}`;
+  ${payPicker(T.total,false)}
+  <div style="padding:0 16px"><button class="btn pri blk" data-act="order-send">${ic('check')}أكّد الطلب</button><p class="sm mute" style="text-align:center;margin:8px 0 0">${payFoot()}</p></div>${grpOffer()}${parkedBlock()}`;
 }
 function stepper(o){
   const cv=o.courierId?courBy(o.courierId):null,vi=cv?VEH[cv.veh].ic:VEH[o.veh].ic;
@@ -1597,9 +1610,9 @@ function etaText(o){
 }
 function orderCard(o,mine=true){
   const sh=shopBy(o.shopId),active=['placed','ready','picked'].includes(o.status),cr=o.courierId&&o.status==='picked'?courBy(o.courierId):null;
-  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">طلب رقم ${nof(o.no)} · ${money(o.total)} كاش</div></div>${etaText(o)}</div>
+  return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">طلب رقم ${nof(o.no)} · ${money(o.total)} ${payWord(o)}</div></div>${etaText(o)}</div>
   <div class="sm mute" style="margin-top:8px">${o.items.map(itemTxt).join('، ')}</div>${orderBadgeRow(o)}
-  ${active?stepper(o)+(o.status==='ready'&&o.courierId?`<div class="sm mute" style="text-align:center;margin-top:6px">${esc(courBy(o.courierId).n)} رايح للمحل ${o.etaShop?'· خلال '+n(o.etaShop)+' د':''}</div>`:o.status==='picked'?`<div class="sm mute" style="text-align:center;margin-top:6px">وقت التوصيل بيتحسب من لحظة ما المندوب استلم</div>`:'')+dmap(o,'customer')+`<div class="acts" style="margin-top:10px">${callB(shopPhone(sh),'اتصل بالمحل')}${cr?callB(LIVE?o.cph:courPhone(cr),'اتصل بالمندوب'):''}</div><div class="code">${ic('key')}<div><b>كود التسليم</b><div class="xs mute">قوله للمندوب بس لما يوصلك</div></div><div class="v num">${n(o.code).replace(/[٬,]/g,'')}</div></div>
+  ${active?stepper(o)+(o.status==='ready'&&o.courierId?`<div class="sm mute" style="text-align:center;margin-top:6px">${esc(courBy(o.courierId).n)} رايح للمحل ${o.etaShop?'· خلال '+n(o.etaShop)+' د':''}</div>`:o.status==='picked'?`<div class="sm mute" style="text-align:center;margin-top:6px">وقت التوصيل بيتحسب من لحظة ما المندوب استلم</div>`:'')+dmap(o,'customer')+payBlock([o])+`<div class="acts" style="margin-top:10px">${callB(shopPhone(sh),'اتصل بالمحل')}${cr?callB(LIVE?o.cph:courPhone(cr),'اتصل بالمندوب'):''}</div><div class="code">${ic('key')}<div><b>كود التسليم</b><div class="xs mute">قوله للمندوب بس لما يوصلك</div></div><div class="v num">${n(o.code).replace(/[٬,]/g,'')}</div></div>
   ${cancelBlock(o)}`:''}${active?'':phThumbs(o,['shop','del'])+orderAfter(o)}</div>`;
 }
 const rtAvg=x=>x.rt&&x.rt[1]?Math.round(x.rt[0]/x.rt[1]*10)/10:0;
@@ -1907,7 +1920,8 @@ const AL={
    if(!(u.addr&&u.addr.house&&u.addr.lm)){addrSheet('order');return}
    const X=cartPayload(),pe=cartPayErr(X);if(pe){toast(pe,true);return}
    lv(async()=>{const ph=X.photo?await upImg('order',X.photo):null;
-     return rpc('place_order',{p_shop:T.sh.id,p_place:u.addr.pid,p_lines:T.L.map(l=>({pid:l.p.id,q:l.q})),p_note:X.note,p_addr:u.addr,p_for_name:X.forO?X.fn:null,p_for_phone:X.forO?X.fp:null,p_silent:X.silent,p_photo:ph,p_coupon:X.cpn})},null,
+     const r=await rpc('place_order',{p_shop:T.sh.id,p_place:u.addr.pid,p_lines:T.L.map(l=>({pid:l.p.id,q:l.q})),p_note:X.note,p_addr:u.addr,p_for_name:X.forO?X.fn:null,p_for_phone:X.forO?X.fp:null,p_silent:X.silent,p_photo:ph,p_coupon:X.cpn});
+     if(isEpay(X.pay)&&r&&r.id){try{await rpc('cust_set_pay',{p_order:r.id,p_via:X.pay})}catch(e){}}return r},null,
      ()=>{S.ui.cart={shopId:null,items:{}};S.ui.tab.customer='orders';S.ui.openShop=null;render(true);toast('الطلب وصل للمحل. كود التسليم عندك تحت');confetti();pop(880)},'بنبعت الطلب…')},
  'order-cancel':d=>confirmSheet('نلغي الطلب؟','الطلب لسه ماتجهّزش، تقدر تلغيه من غير حاجة.','ألغي الطلب',()=>{closeSheet();lv(()=>rpc('cust_cancel',{p_order:d.id}),'الطلب اتلغى')},true),
  rate:d=>lv(()=>rpc('rate_shop',{p_order:d.id,p_v:+d.v}),'شكرًا على تقييمك'),
@@ -1952,8 +1966,8 @@ const AL={
  'svc-toggle':()=>{const c=courBy(S.ui.courId);lv(()=>patch('couriers',c.id,{svc:!c.svc}))},
  'acc-go':d=>{closeSheet();mpWarm();lv(()=>rpc('courier_accept',{p_order:d.id,p_eta:+d.m}),'تمام. المحل عارف إنك جاي')},
  'drop-courier':d=>confirmSheet('نشيل المندوب؟','الأوردر هيرجع لباقي المندوبين.','شيل المندوب',()=>{closeSheet();lv(()=>rpc('shop_drop_courier',{p_order:d.id}),'اتشال المندوب')},true),
- deliver:d=>{const code=toLatin($('#code-'+d.id)?.value||'').trim();if(!code){toast('اكتب كود التسليم من العميل',true);return}
-   lv(async()=>{const r=await rpc('courier_deliver',{p_order:d.id,p_code:code});if(r)throw new Error(r)},null,()=>{const o=ordBy(d.id);toast('اتسلّم. حصّلت '+money(o?o.total:0))})},
+ deliver:d=>{const pe=deliverPre(d.id);if(pe){toast(pe,true);return}const code=toLatin($('#code-'+d.id)?.value||'').trim();if(!code){toast('اكتب كود التسليم من العميل',true);return}
+   lv(async()=>{const r=await rpc('courier_deliver',{p_order:d.id,p_code:code});if(r)throw new Error(r)},null,()=>{const o=ordBy(d.id);toast(o&&isEpay(payV(o))?'اتسلّم. التحويل في انتظار مراجعة الإدارة':'اتسلّم. حصّلت '+money(o?o.total:0))})},
  'ret-go':d=>{const r=window.__R[+d.i];closeSheet();lv(()=>rpc('courier_return',{p_order:d.id,p_reason:r[0],p_fault:r[1]}),'اتسجّل. رجّع الأوردر للمحل')},
  /* مالك */
  hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)){toast('اكتب المبلغ اللي استلمته',true);return}
@@ -2293,7 +2307,7 @@ function vShopAcct(sh){
 function vCourier(){
   const U=S.ui,c=courBy(U.courId),tab=U.tab.courier,cash=cashInHand(c.id),cap=capOf(c);
   const ships=courShips(c),pk=ships.filter(s=>s.phase==='pick'),dl=ships.filter(s=>s.phase==='del'),av=c.svc?availShips(c):[];
-  const tabs=tabBtn('courier','work','bike','الشغل',av.length+pk.length)+tabBtn('courier','cash','cash','الكاش')+tabBtn('courier','pay','wallet','أرباحي')+tabBtn('courier','ana','chart','تحليلاتي');
+  const tabs=tabBtn('courier','work','bike','الشغل',av.length+pk.length)+tabBtn('courier','cash','cash','حسابي')+tabBtn('courier','pay','wallet','أرباحي')+tabBtn('courier','ana','chart','تحليلاتي');
   if(tab==='work'&&U.cShip){const s=ships.find(x=>x.k===U.cShip);if(s)return{html:courShipPage(s,c),tabs};U.cShip=null}
   const head=courHero(c,ships,cash,cap);
   let body='';
@@ -2307,11 +2321,7 @@ function vCourier(){
       (soon.length?`<div class="h-sec"><h2>بيتجهّز دلوقتي</h2><small>${n(soon.length)}</small></div><div class="list">${soon.map(o=>`<div class="row">${logo(shopBy(o.shopId),38)}<div class="grow"><div class="t">${esc(shopBy(o.shopId).n)}</div><div class="m"><span>${esc(placeBy(o.placeId).n)}</span><span>${n(o.km)} كم</span></div></div>${timer(o.t.placed,slaPrep(o))}</div>`).join('')}</div>`:'');
     }
   }else if(tab==='cash'){
-    const D=dayKey(nowTs()),d=courierDay(c.id,D),hs=handState(D);
-    body=`<div class="h-sec"><h2>كاش النهارده</h2></div><div class="card dark"><small style="color:var(--on-d)">اللي تسلّمه</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(d.exp)}</div>
-    <div class="sm" style="color:var(--on-d)">${d.h?'اتسلّم '+tm(d.h.at)+(d.diff?` · الفرق ${money(d.diff)}`:' · مظبوط'):'ميعاد التسليم ٩:٣٠ م، والمتأخر لحد ١ ص'}</div></div>
-    ${!d.h&&hs!=='ok'?`<div class="note ${hs==='over'?'bad':'warn'}">${ic('alert')}<span>${hs==='over'?'عدّى ميعاد ١ ص. كلّم صاحب المشروع.':'عدّى ٩:٣٠ م. سلّم الكاش في أقرب وقت.'}</span></div>`:''}
-    <div class="list">${d.L.map(o=>`<div class="row"><div class="grow"><div class="t">${esc(shopBy(o.shopId).n)}</div><div class="m"><span>طلب ${nof(o.no)}</span><span>${tm(o.t.delivered)}</span></div></div><b class="num">${money(o.total)}</b></div>`).join('')||empty('cash','لسه ماسلّمتش أوردرات النهارده')}</div>`;
+    body=courLedger(c);
   }else if(tab==='ana'){
     body=courAna(c);
   }else{
@@ -2445,7 +2455,7 @@ function cartExtras(T){
 function cartPayload(){
   cxSave();const x=cx(),fo=!!x.forO;
   return{name:(x.name||me().n||'').trim()||me().n,note:(x.note||'').trim(),silent:!!x.silent,photo:x.photo||null,
-    forO:fo,fn:fo?(x.fn||'').trim():'',fp:fo?toLatin(x.fp||'').replace(/\s/g,''):'',cpn:x.cpn?x.cpn.code:null}
+    forO:fo,fn:fo?(x.fn||'').trim():'',fp:fo?toLatin(x.fp||'').replace(/\s/g,''):'',cpn:x.cpn?x.cpn.code:null,pay:cartPay()}
 }
 function cartPayErr(x){
   if(x.forO&&(x.fn.length<2||!okPhone(x.fp)))return 'اكتب اسم المستلم ورقمه (١١ رقم)';
@@ -3110,7 +3120,7 @@ function courHero(c,ships,cash,cap){
   <button class="toggle ${c.svc?'on':''}" data-act="svc-toggle" aria-label="في الخدمة" aria-pressed="${c.svc}"></button></div>
   <div class="chs">${c.svc?'في الخدمة':'مش في الخدمة'}</div>
   <div class="chn"><div><b class="num">${n(ships.length)}</b><span>شحنة معاك</span></div><div class="sp1"><b class="num">${n(np)}</b><span>استلام</span></div><div class="sp2"><b class="num">${n(nd)}</b><span>توصيل</span></div><div><b class="num">${n(na)}</b><span>متاح</span></div></div>
-  <div class="chc"><div class="kv"><span class="sm">الكاش اللي معاك</span><b class="num">${money(cash)} من ${money(cap)}</b></div><div class="bar ${pc>=100?'bad':pc>=70?'warn':''}"><i style="width:${pc}%"></i></div>${pc>=100?`<div class="sm" style="color:#FFB4A8;margin-top:6px">وصلت للحد. سلّم الكاش قبل أي أوردر جديد.</div>`:''}</div></div>`;
+  <div class="chc"><div class="kv"><span class="sm">الفلوس اللي معاك</span><b class="num">${money(cash)} من ${money(cap)}</b></div><div class="bar ${pc>=100?'bad':pc>=70?'warn':''}"><i style="width:${pc}%"></i></div>${heldLine(c)}${pc>=100?`<div class="sm" style="color:#FFB4A8;margin-top:6px">وصلت للحد. سلّم اللي معاك قبل أي أوردر جديد.</div>`:''}</div></div>`;
 }
 
 /* ---------- كارت المتاح للقبول (بيدعم الشحنة المتعددة) ---------- */
@@ -3146,7 +3156,7 @@ function delivBlock(s){
   <div class="sm mute">${esc(placeBy(lead.placeId).n)} · ${n(lead.km)} كم</div>
   <div class="addrbox">${ic('pin')}<div><b>${esc(orderAddr(lead))}</b></div></div>
   ${contactRow(lead.phone,lead.addr)}${dmap(lead,'courier')}${orderBadgeRow(lead)}${lead.note?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${esc(lead.note)}</span></div>`:''}
-  <div class="kv" style="margin-top:8px"><span>هتحصّل كاش</span><b class="num">${money(cash)}</b></div>
+  ${epCourBlock(L,lead)}
   <div style="margin-top:10px">${photoRow(lead,'del','صوّر التسليم عند الباب')}</div>
   <label class="fld" style="margin:10px 0 8px"><span>كود التسليم من العميل</span><input class="inp code-in" id="code-${lead.id}" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off"></label>
   ${S.cfg.demoHint?`<div class="xs mute" style="margin:-4px 0 10px">للتجربة بس: الكود ${n(lead.code).replace(/[٬,]/g,'')}</div>`:''}
@@ -3218,10 +3228,11 @@ const grpDisc=A=>isFirstOrder()&&A.length?Math.min(A[0].fee,Math.max(+S.cfg.firs
 function grpSheet(){
   const A=allCarts(),goods=A.reduce((a,x)=>a+x.goods,0),fee=A.reduce((a,x)=>a+x.fee,0),dF=grpDisc(A),closed=A.filter(x=>!x.sh.open);
   openSheet('طلب واحد من '+nof(A.length)+' محلات',`${A.map(x=>`<div class="card" style="margin:0 0 10px"><div class="sg">${logo(x.sh,34)}<b style="flex:1;margin-inline-start:8px">${esc(x.sh.n)}</b><b class="num">${money(x.goods)}</b></div>${x.L.map(l=>`<div class="kv"><span>${esc(l.p.n)}</span><b>× ${n(l.q)}</b></div>`).join('')}<div class="kv"><span class="sm mute">توصيل ${VEH[x.veh].n}</span><b class="num">${money(x.fee)}</b></div></div>`).join('')}
-  <div class="card" style="margin:0 0 10px"><div class="kv"><span>المنتجات</span><b class="num">${money(goods)}</b></div><div class="kv"><span>التوصيل</span><b class="num">${money(fee)}</b></div>${dF?`<div class="kv"><span>خصم أول طلب</span><b class="num" style="color:var(--ok)">− ${money(dF)}</b></div>`:''}<div class="kv tot"><span>الإجمالي كاش عند الاستلام</span><b class="num">${money(goods+fee-dF)}</b></div></div>
+  <div class="card" style="margin:0 0 10px"><div class="kv"><span>المنتجات</span><b class="num">${money(goods)}</b></div><div class="kv"><span>التوصيل</span><b class="num">${money(fee)}</b></div>${dF?`<div class="kv"><span>خصم أول طلب</span><b class="num" style="color:var(--ok)">− ${money(dF)}</b></div>`:''}<div class="kv tot"><span>${payTotLbl()}</span><b class="num">${money(goods+fee-dF)}</b></div></div>
+  ${payPicker(goods+fee-dF,true)}
   <label class="fld"><span>ملاحظة (اختياري)</span><input class="inp" id="grp-note" maxlength="150" placeholder="مثلًا: شقة ٤، اتصل بيا" autocomplete="off"></label>
   ${closed.length?`<div class="note bad" style="margin:0 0 10px">${ic('alert','sm')}<span>${closed.map(x=>esc(x.sh.n)).join('، ')} مقفول دلوقتي. شيله من الطلب أو استنى.</span></div>`:''}
-  <button class="btn pri blk" data-act="grp-send" ${closed.length?'disabled':''}>${ic('check')}أكّد الطلب</button><p class="xs mute" style="text-align:center;margin:8px 0 0">الدفع كاش للمندوب بعد ما تستلم. تقدر تلغي الطلب كله طول ما المحلات لسه بتجهّز.</p>`);
+  <button class="btn pri blk" data-act="grp-send" ${closed.length?'disabled':''}>${ic('check')}أكّد الطلب</button><p class="xs mute" style="text-align:center;margin:8px 0 0">${isEpay(cartPay())?'الدفع بالتحويل للمندوب بعد ما تستلم':'الدفع كاش للمندوب بعد ما تستلم'}. تقدر تلغي الطلب كله طول ما المحلات لسه بتجهّز.</p>`);
 }
 function grpSend(){
   const A=allCarts(),u=me();if(A.length<2)return;
@@ -3231,9 +3242,11 @@ function grpSend(){
   const goods=A.reduce((a,x)=>a+x.goods,0),fee=A.reduce((a,x)=>a+x.fee,0),note=($('#grp-note')?.value||'').trim().slice(0,150);
   if(isFirstOrder()&&S.cfg.firstCap&&goods+fee>S.cfg.firstCap){toast('أول طلب ليك لحد '+money(S.cfg.firstCap)+'. قلّل الطلب شوية، وبعد أول توصيلة بيتفتح الحد',true);return}
   const done=()=>{S.ui.cart={shopId:null,items:{}};S.ui.park={};closeSheet();S.ui.tab.customer='orders';S.ui.openShop=null;render(true);toast('الطلب وصل للمحلات. رقم التتبّع وكود التسليم عندك تحت');confetti();pop(880)};
-  if(LIVE){lv(()=>rpc('place_group',{p_legs:A.map(x=>({shop:x.sh.id,lines:x.L.map(l=>({pid:l.p.id,q:l.q}))})),p_place:u.addr.pid,p_note:note,p_addr:u.addr,p_for_name:null,p_for_phone:null,p_silent:false,p_photo:null,p_coupon:null}),null,done,'بنبعت الطلب…');return}
+  const pv=cartPay();
+  if(LIVE){lv(async()=>{const r=await rpc('place_group',{p_legs:A.map(x=>({shop:x.sh.id,lines:x.L.map(l=>({pid:l.p.id,q:l.q}))})),p_place:u.addr.pid,p_note:note,p_addr:u.addr,p_for_name:null,p_for_phone:null,p_silent:false,p_photo:null,p_coupon:null});
+    if(isEpay(pv)&&r&&r.ids&&r.ids[0]){try{await rpc('cust_set_pay',{p_order:r.ids[0],p_via:pv})}catch(e){}}return r},null,done,'بنبعت الطلب…');return}
   const dF=grpDisc(A),os=A.map((x,i)=>newOrder({shopId:x.sh.id,placeId:u.addr.pid,addr:u.addr,lines:x.L.map(l=>[l.p.id,l.q]),name:u.n,phone:u.ph,note,uid:S.ui.userId,disc:i===0?dF:0}));
-  os.sort((a,b)=>a.no-b.no);const g='g'+(++S.seq);os.forEach(o=>{o.grp=g;o.gno=os[0].no;o.gn=os.length;o.code=os[0].code});save();done();
+  os.sort((a,b)=>a.no-b.no);const g='g'+(++S.seq);os.forEach(o=>{o.grp=g;o.gno=os[0].no;o.gn=os.length;o.code=os[0].code;if(isEpay(pv))o.pay=pv});if(isEpay(pv))os[0].pfee=xferFee(pv,os.reduce((a,o)=>a+o.total,0));save();done();
 }
 Object.assign(AMS,{'grp-open':()=>{if(allCarts().length>=2)grpSheet()},'grp-send':()=>grpSend()});
 
@@ -3254,11 +3267,11 @@ function grpCardC(L){
   const cl=AC.find(o=>o.status==='picked'&&o.courierId),cr=cl?courBy(cl.courierId):null;
   const legs=L.map(o=>{const p=LEGP[o.status]||['',''];return `<div class="gleg">${logo(shopBy(o.shopId),30)}<div class="grow"><b>${esc(shopBy(o.shopId).n)}</b><div class="xs mute">${o.items.map(itemTxt).join('، ')}</div></div>${pill(p[0],p[1])}</div>`}).join('');
   const cancelOk=live&&AC.every(canCancel);
-  return `<div class="card grpc"><div style="display:flex;gap:12px;align-items:center"><div class="tile" style="--tb:var(--gold-l);--tc:var(--gold-d)">${ic('box')}</div><div style="flex:1;min-width:0"><b>شحنة رقم ${nof(trackNo(lead))}</b><div class="sm mute">${n(N)} محلات · ${money(total)} كاش</div></div>${st}</div>
+  return `<div class="card grpc"><div style="display:flex;gap:12px;align-items:center"><div class="tile" style="--tb:var(--gold-l);--tc:var(--gold-d)">${ic('box')}</div><div style="flex:1;min-width:0"><b>شحنة رقم ${nof(trackNo(lead))}</b><div class="sm mute">${n(N)} محلات · ${money(total)} ${payWord(lead)}</div></div>${st}</div>
   <div class="glegs">${legs}</div>
   ${live?`<div class="gprg"><div><small>التجهيز ${n(nReady)} من ${n(N)}</small><div class="bar"><i style="width:${Math.round(nReady/N*100)}%"></i></div></div><div><small>تجميع المندوب ${n(nPick)} من ${n(N)}</small><div class="bar"><i style="width:${Math.round(nPick/N*100)}%"></i></div></div></div>
   <div class="sm mute" style="text-align:center;margin-top:8px">${out?'المندوب جمّع كل طلبك وفي الطريق ليك':nPick?'المندوب بيلف على المحلات وبعدين يجيلك':'المندوب هيبدأ يجمّع طلبك أول ما المحلات تجهّز'}</div>
-  ${mapLeg?dmap(mapLeg,'customer'):''}<div class="acts" style="margin-top:10px">${cr?callB(LIVE?cl.cph:courPhone(cr),'اتصل بالمندوب'):''}</div>
+  ${mapLeg?dmap(mapLeg,'customer'):''}${payBlock(AC)}<div class="acts" style="margin-top:10px">${cr?callB(LIVE?cl.cph:courPhone(cr),'اتصل بالمندوب'):''}</div>
   <div class="code">${ic('key')}<div><b>كود التسليم</b><div class="xs mute">كود واحد للشحنة كلها. قوله للمندوب لما يوصلك</div></div><div class="v num">${n(lead.code).replace(/[٬,]/g,'')}</div></div>
   ${cancelOk?`<button class="btn dng blk sm" style="margin-top:10px" data-act="order-cancel" data-id="${lead.id}">إلغاء الشحنة كلها</button>`:''}`:''}
   ${allDel?AC.map(o=>`<div class="gaft"><div class="sm"><b>${esc(shopBy(o.shopId).n)}</b></div>${orderAfter(o)}</div>`).join(''):''}</div>`;
@@ -3468,16 +3481,189 @@ function rtRefresh(){
     const pl=rtPlan(s);if(!pl)return;try{e.innerHTML=rtInner(pl,c)}catch(x){}
   });
 }
+/* ============ الدفع الإلكتروني عند الباب (فودافون كاش / إنستا باي) ============
+   التحويل بيروح على حسابات التطبيق نفسه (الأونر بيحط الأرقام في إعدادات الكاش)، مش على محفظة المندوب.
+   وقت التسليم: العميل بيضغط "استلمت" والمندوب بيصوّر شاشة التحويل من موبايل العميل وبيضغط "تم التسليم".
+   لو الوقتين مش متطابقين بتتعلّم "تعارض وقت" (مسؤولية المندوب).
+   المبلغ بيفضل في عهدة المندوب (بيتحسب في حد السقف والتوريد) ومكتوب جنب الأوردر "تم التحويل، في انتظار المراجعة".
+   الأونر بيراجع السكرين شوت والحساب: لو الفلوس وصلت بيتشال من عهدته، ولو ما وصلتش بيفضل عليه. */
+const PAYV={cash:{n:'كاش عند الاستلام',s:'كاش',ic:'cash'},vodafone_cash:{n:'فودافون كاش',s:'فودافون كاش',ic:'phone'},instapay:{n:'إنستا باي',s:'إنستا باي',ic:'wallet'}};
+const payV=o=>(o&&o.pay)||'cash';
+const isEpay=v=>v==='vodafone_cash'||v==='instapay';
+const payWord=o=>PAYV[payV(o)].s;
+const xfOf=v=>{const x=S.cfg.xfer||{},k=x[v==='vodafone_cash'?'vc':'ip']||{},d=v==='vodafone_cash'?{pct:.5,min:1,max:15}:{pct:.1,min:.5,max:20};
+  return{pct:k.pct!=null?+k.pct:d.pct,min:k.min!=null?+k.min:d.min,max:k.max!=null?+k.max:d.max}};
+const xferFee=(v,a)=>{if(!isEpay(v))return 0;const f=xfOf(v);return r2(Math.min(f.max,Math.max(f.min,a*f.pct/100)))};
+const epWin=()=>((S.cfg.xfer&&+S.cfg.xfer.win)||180)*1000;
+/* أرقام التطبيق اللي العميل بيحوّل عليها (من إعدادات الأونر) */
+const appNo=v=>{const x=S.cfg.xfer||{};return String((v==='vodafone_cash'?x.vcNo:x.ipNo)||'').trim()};
+const epMethods=()=>['vodafone_cash','instapay'].filter(k=>appNo(k));
+const cartPay=()=>{const v=S.ui.cart.pay||'cash';return v==='cash'||appNo(v)?v:'cash'};
+PHL.pay='شاشة تحويل العميل';PHS.pay='التحويل';
+const payLegs=o=>o.grp?S.orders.filter(x=>x.grp===o.grp&&!['rejected','cancelled'].includes(x.status)):[o];
+const cpCopy=t=>{const ok=()=>toast('اتنسخ الرقم'),no=()=>toast('مقدرناش ننسخ. انسخه بإيدك',true);try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}};
+/* حالة مراجعة التحويل: null = في انتظار المراجعة، true = اتأكد وبقى مش على المندوب، false = ما وصلش وفاضل عليه */
+const payRev=o=>o.pok===true?'ok':o.pok===false?'no':'wait';
+const heldOf=o=>!(isEpay(payV(o))&&o.pok===true);
+
+/* ---------- العميل: اختيار طريقة الدفع في السلة ---------- */
+function payPicker(total,g){
+  const ms=epMethods();if(!ms.length)return'';
+  const v=cartPay(),fee=xferFee(v,total),ks=['cash',...ms];
+  const opts=ks.map(k=>`<button class="pyo ${v===k?'on':''}" data-act="pay-pick" data-v="${k}" data-g="${g?1:0}" aria-pressed="${v===k}">${ic(PAYV[k].ic,'sm')}<span>${PAYV[k].n}</span></button>`).join('');
+  return `<div class="card pyc"${g?' style="margin:0 0 10px"':''}><b>هتدفع إزاي؟</b><div class="pyg" style="grid-template-columns:repeat(${ks.length},1fr)">${opts}</div>${isEpay(v)?`<div class="sm mute" style="margin-top:8px">هتحوّل ${money(total)} على حساب بلدنا لما المندوب يوصلك، وهيظهرلك الرقم بعد ما تأكّد الطلب. رسوم التحويل حوالي <b>${money(fee)}</b> بتتخصم من محفظتك فوق المبلغ (من شركة الاتصالات، مش من بلدنا).</div>`:`<div class="sm mute" style="margin-top:8px">بتدفع كاش للمندوب لما يوصلك.</div>`}</div>`;
+}
+const payTotLbl=()=>isEpay(cartPay())?'الإجمالي تحويل عند الاستلام':'الإجمالي كاش عند الاستلام';
+const payFoot=()=>isEpay(cartPay())?'الدفع بالتحويل لحساب بلدنا بعد ما تستلم. هتاخد كود تسليم.':'الدفع كاش للمندوب بعد ما تستلم. هتاخد كود تسليم.';
+
+/* ---------- العميل: كارت الأوردر ---------- */
+function payBlock(L){
+  const AC=L.filter(o=>!['rejected','cancelled'].includes(o.status)),lead=AC[0];if(!lead)return'';
+  if(!AC.some(o=>['placed','ready','picked'].includes(o.status)))return'';
+  const v=payV(lead),total=AC.reduce((a,o)=>a+o.total,0),fee=AC.reduce((a,o)=>a+(o.pfee||0),0),proofed=!!(lead.ph&&lead.ph.pay);
+  const chip=`<div class="payl">${ic(PAYV[v].ic,'sm')}<span>الدفع: <b>${PAYV[v].n}</b></span>${proofed||!epMethods().length&&!isEpay(v)?'':`<button class="btn sm ghost" data-act="pay-change" data-id="${lead.id}">غيّر</button>`}</div>`;
+  if(!isEpay(v))return chip;
+  const door=AC.every(o=>o.status==='picked')&&(!lead.grp||AC.some(o=>o.t&&o.t.out)),to=appNo(v);
+  const where=to?`<div class="kv" style="border:0"><span>حوّل على حساب بلدنا</span><b class="num" dir="ltr">${esc(to)}</b></div><button class="btn sm ghost blk" style="margin-top:4px" data-act="pay-copy" data-v="${esc(to)}">${ic('copy','sm')}انسخ الرقم</button>`
+    :`<div class="sm mute">الرقم لسه ماتحطش من الإدارة. كلّمهم قبل ما تحوّل.</div>`;
+  const ok=lead.cok?`<div class="note ok" style="margin:8px 0 0">${ic('check','sm')}<span>سجّلنا إنك استلمت الساعة ${tm(lead.cok)}.</span></div>`
+    :door?`<button class="btn pri blk" style="margin-top:10px" data-act="cust-ok" data-id="${lead.id}">${ic('check')}استلمت الأوردر</button><div class="xs mute" style="margin-top:6px;text-align:center">حوّل للمندوب يشوف التحويل، وبعدين اضغطها لما يسلّمك. بتأكد التسليم.</div>`:'';
+  return chip+`<div class="card pye"><div class="kv" style="border:0"><span>المبلغ</span><b class="num">${money(total)}</b></div>${where}<div class="xs mute" style="margin-top:6px">رسوم التحويل حوالي ${money(fee||xferFee(v,total))} من شركة الاتصالات فوق المبلغ.</div>${proofed?`<div class="xs" style="margin-top:6px;color:var(--ok)">${ic('check','sm')} المندوب سجّل شاشة التحويل</div>`:''}${ok}</div>`;
+}
+function paySheet(id){
+  const o=ordBy(id);if(!o)return;const L=payLegs(o),total=L.reduce((a,x)=>a+x.total,0),v=payV(o),ks=['cash',...epMethods()];
+  openSheet('هتدفع إزاي؟',`<div class="pyg" style="margin:0 0 12px;grid-template-columns:repeat(${ks.length},1fr)">${ks.map(k=>`<button class="pyo ${v===k?'on':''}" data-act="pay-set" data-id="${id}" data-v="${k}">${ic(PAYV[k].ic,'sm')}<span>${PAYV[k].n}</span></button>`).join('')}</div><p class="sm mute" style="margin:0">لو اخترت تحويل، رسوم التحويل حوالي ${money(xferFee('vodafone_cash',total))} فودافون كاش أو ${money(xferFee('instapay',total))} إنستا باي، من شركة الاتصالات.</p>`);
+}
+function paySet(id,v){
+  const o=ordBy(id);if(!o||!PAYV[v])return;closeSheet();
+  if(isEpay(v)&&!appNo(v)){toast('الطريقة دي لسه مش متاحة',true);return}
+  if(LIVE){lv(()=>rpc('cust_set_pay',{p_order:id,p_via:v}),'اتغيّرت طريقة الدفع');return}
+  const L=payLegs(o).filter(x=>['placed','ready','picked'].includes(x.status));
+  if(L.some(x=>x.ph&&x.ph.pay)){toast('المندوب سجّل التحويل بالفعل',true);return}
+  const tot=L.reduce((a,x)=>a+x.total,0),lead=L.reduce((a,x)=>x.no<a.no?x:a,L[0]);
+  L.forEach(x=>{x.pay=v;x.pfee=x===lead?xferFee(v,tot):0});save();render();toast('اتغيّرت طريقة الدفع');
+}
+function custOk(id){
+  const o=ordBy(id);if(!o)return;
+  if(LIVE){lv(()=>rpc('cust_confirm_receipt',{p_order:id}),'تمام. سجّلنا إنك استلمت');return}
+  const t=nowTs();payLegs(o).filter(x=>x.status==='picked').forEach(x=>{if(!x.cok)x.cok=t});save();render();toast('تمام. سجّلنا إنك استلمت');
+}
+
+/* ---------- المندوب: التسليم بالتحويل ---------- */
+function epCourBlock(L,lead){
+  const v=payV(lead),sum=L.reduce((a,o)=>a+o.total,0);
+  if(!isEpay(v))return `<div class="kv" style="margin-top:8px"><span>هتحصّل كاش</span><b class="num">${money(sum)}</b></div>`;
+  const u=lead.ph&&lead.ph.pay;
+  return `<div class="card epb"><div class="kv" style="border:0"><span>العميل هيحوّل</span><b class="num">${money(sum)}</b></div>
+  <div class="sm">${PAYV[v].n} على <b>حساب بلدنا</b>، مش على رقمك. مش هتاخد كاش من العميل.</div>
+  <div class="note" style="margin:8px 0">${ic('camera','sm')}<span>لما العميل يحوّل، خليه يفتح شاشة التحويل على موبايله وصوّرها (فيها المبلغ والوقت). من غير الصورة مينفعش تسلّم.</span></div>
+  <div class="phrow" id="ph-pay-${lead.id}">${u?`<button class="pht" data-act="photo-view" data-id="${lead.id}" data-k="pay" aria-label="شاشة التحويل"><img src="${esc(u)}" alt=""></button>`:''}<button class="btn ${u?'ghost':'pri'} sm" data-act="pay-proof" data-id="${lead.id}">${ic('camera','sm')}${u?'صوّر تاني':'صوّر شاشة تحويل العميل'}</button></div>
+  <div class="kv" style="margin-top:8px"><span class="sm">العميل ضغط "استلمت"</span>${lead.cok?pill('أيوه '+tm(lead.cok),'ok'):pill('لسه','warn')}</div>
+  <div class="xs mute" style="margin-top:4px">بعد التسليم المبلغ بيفضل في عهدتك مكتوب عليه "تم التحويل، في انتظار المراجعة" لحد ما الإدارة تراجع الصورة والحساب. لو توقيت صورتك وضغطة العميل وتسليمك مش متقاربين (خلال ${n(epWin()/60000)} دقايق) الأوردر بيتعلّم "تعارض وقت".</div></div>`;
+}
+function deliverPre(id){
+  const o=ordBy(id);if(!o)return'';const L=o.grp?S.orders.filter(x=>x.grp===o.grp&&x.status==='picked'):[o];
+  return L.some(x=>isEpay(payV(x)))&&!(o.ph&&o.ph.pay)?'صوّر شاشة تحويل العميل الأول':'';
+}
+function sendPayProof(id,f){
+  const o=ordBy(id);if(!o)return;
+  if(LIVE){lv(async()=>{const d=await fitMax(f,1000,.72),url=await upImg('payproof',d);await rpc('courier_pay_proof',{p_order:id,p_url:url})},'اتحفظت شاشة التحويل. العميل اتبلّغ يضغط استلمت',null,'بنرفع الصورة…');return}
+  fitMax(f,640,.6).then(d=>{const t=nowTs();(o.grp?S.orders.filter(x=>x.grp===o.grp&&x.status==='picked'):[o]).forEach(x=>{x.ph=x.ph||{};x.ph.pay=d;x.pat=t});save();render();toast('اتحفظت شاشة التحويل')}).catch(e=>toast(errAr(e),true));
+}
+
+/* ---------- المندوب: حسابي (العهدة) ---------- */
+function heldSplit(cid){
+  const L=S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!handClosed(dayKey(o.t.delivered),cid)&&heldOf(o)),ks=new Set();let cash=0,e=0;
+  L.forEach(o=>{ks.add(o.grp||o.id);if(isEpay(payV(o))&&o.pok==null)e+=o.total;else cash+=o.total});
+  return{cash,e,n:ks.size,tot:cash+e};
+}
+const heldLine=c=>{const h=heldSplit(c.id);return h.n?`<div class="sm" style="color:var(--on-d);margin-top:6px">${n(h.n)} ${h.n>2?'شحنات':'شحنة'} = ${money(h.tot)}${h.e?` · منها ${money(h.e)} تحويل في انتظار المراجعة`:''}</div>`:''};
+const revPill=o=>{if(!isEpay(payV(o)))return'';const r=payRev(o);return r==='ok'?pill('التحويل اتأكد وتشال من عهدتك','ok'):r==='no'?pill('التحويل ما اتأكدش، فاضل عليك','bad'):pill('تم التحويل أونلاين، في انتظار المراجعة','warn')};
+function courLedger(c){
+  const D=dayKey(nowTs()),d=courierDay(c.id,D),hs=handState(D),h=heldSplit(c.id),cap=capOf(c),pc=Math.min(100,h.tot/cap*100);
+  const row=o=>`<div class="row"><div class="grow"><div class="t">${esc(shopBy(o.shopId).n)}</div><div class="m"><span>طلب ${nof(o.no)}</span><span>${tm(o.t.delivered)}</span><span>${payWord(o)}</span>${isEpay(payV(o))&&o.tc?`<span style="color:var(--bad)">تعارض وقت</span>`:''}</div>${isEpay(payV(o))?`<div style="margin-top:6px">${revPill(o)}</div>`:''}</div>${o.ph&&o.ph.pay?`<button class="pht sm" data-act="photo-view" data-id="${o.id}" data-k="pay" aria-label="شاشة التحويل"><img src="${esc(o.ph.pay)}" alt=""></button>`:''}<b class="num">${money(o.total)}</b></div>`;
+  return `<div class="h-sec"><h2>حسابي</h2></div>
+  <div class="card dark"><small style="color:var(--on-d)">اللي معاك ولسه ما اتوردش</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(h.tot)}</div>
+  <div class="sm" style="color:var(--on-d)">${h.n?`${n(h.n)} ${h.n>2?'شحنات':'شحنة'} · كاش ${money(h.cash)} · تحويل في انتظار المراجعة ${money(h.e)}`:'مفيش حاجة معاك دلوقتي'}</div>
+  <div class="bar ${pc>=100?'bad':pc>=70?'warn':''}" style="margin-top:10px"><i style="width:${pc}%"></i></div><div class="xs" style="color:var(--on-d);margin-top:4px">الحد ${money(cap)}. لما توصله مش هتاخد شحنات جديدة لحد ما توردّ.</div></div>
+  ${h.e?`<div class="note warn">${ic('alert')}<span>التحويلات اللي اتسجّلت أونلاين لسه بتتراجع من الإدارة. المبلغ بيفضل معاك ومحسوب عليك لحد ما يتأكد إن الفلوس وصلت حسابنا.</span></div>`:''}
+  <div class="h-sec"><h2>توريد النهارده</h2></div><div class="card dark"><small style="color:var(--on-d)">اللي تسلّمه</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(d.exp)}</div>
+  <div class="sm" style="color:var(--on-d)">${d.h?'اتسلّم '+tm(d.h.at)+(d.diff?` · الفرق ${money(d.diff)}`:' · مظبوط'):'ميعاد التسليم ٩:٣٠ م، والمتأخر لحد ١ ص'}${d.e?` · منه ${money(d.e)} تحويل في انتظار المراجعة`:''}${d.ev?` · اتشال ${money(d.ev)} اتأكد تحويلهم`:''}</div></div>
+  ${!d.h&&hs!=='ok'?`<div class="note ${hs==='over'?'bad':'warn'}">${ic('alert')}<span>${hs==='over'?'عدّى ميعاد ١ ص. كلّم صاحب المشروع.':'عدّى ٩:٣٠ م. سلّم اللي معاك في أقرب وقت.'}</span></div>`:''}
+  <div class="list">${d.L.map(row).join('')||empty('cash','لسه ماسلّمتش أوردرات النهارده')}</div>`;
+}
+
+/* ---------- الأونر: أرقام التطبيق + مراجعة التحويلات ---------- */
+function xferSettings(){
+  const x=S.cfg.xfer||{};
+  return `<div class="h-sec" style="margin-top:14px"><h2>أرقام استلام التحويلات</h2></div><div class="card"><div class="sm mute" style="margin-bottom:10px">العملاء اللي بيدفعوا تحويل بيحوّلوا على الأرقام دي. الطريقة اللي ما فيهاش رقم مش بتظهر للعميل.</div>
+  <label class="fld"><span>رقم فودافون كاش بتاع بلدنا</span><input class="inp" id="xf-vc" inputmode="numeric" maxlength="11" dir="ltr" value="${esc(x.vcNo||'')}" placeholder="01xxxxxxxxx" autocomplete="off"></label>
+  <label class="fld"><span>عنوان إنستا باي أو رقمه</span><input class="inp" id="xf-ip" maxlength="60" dir="ltr" value="${esc(x.ipNo||'')}" placeholder="name@instapay أو 01xxxxxxxxx" autocomplete="off"></label>
+  <button class="btn pri blk" data-act="xfer-save">${ic('check')}احفظ الأرقام</button></div>`;
+}
+const epPend=()=>S.orders.filter(o=>isEpay(payV(o))&&o.status==='delivered'&&o.pok==null&&(!o.grp||o.no===o.gno)).length;
+const epBanner=()=>{const k=epPend();return k?`<div class="note warn" style="margin:0 0 10px">${ic('wallet','sm')}<span>${n(k)} ${k>2?'تحويلات':'تحويل'} محتاج مراجعتك. اتأكد إن الفلوس وصلت حسابنا.</span><button class="btn sm pri" data-act="tab" data-role="owner" data-k="cash">راجع</button></div>`:''};
+function epOwnerCard(){
+  const all=S.orders.filter(o=>isEpay(payV(o))&&['picked','delivered'].includes(o.status)&&(!o.grp||o.no===o.gno));
+  const rk=o=>o.status==='picked'?1:o.pok==null?0:2;
+  const L=all.sort((a,b)=>rk(a)-rk(b)||b.no-a.no).slice(0,30);
+  const wait=all.filter(o=>o.status==='delivered'&&o.pok==null).length,cf=all.filter(o=>o.tc).length;
+  const list=!L.length?`<div class="note">${ic('wallet')}<span>مفيش أوردرات اتدفعت بتحويل لسه.</span></div>`:L.map(o=>{
+    const G=payLegs(o),tot=G.reduce((a,x)=>a+x.total,0),cr=o.courierId?courBy(o.courierId):null,u=o.ph&&o.ph.pay,r=payRev(o),del=o.status==='delivered';
+    const sh=[...new Set(G.map(x=>shopBy(x.shopId).n))].join(' + ');
+    return `<div class="card${o.tc?' epc':''}"><div class="sg"><b>${esc(sh)}</b>${!del?pill('في الطريق','gold'):r==='ok'?pill('اتأكد','ok'):r==='no'?pill('ما وصلش','bad'):pill('في انتظار المراجعة','warn')}</div>
+    <div class="sm mute">طلب ${nof(trackNo(o))} · ${PAYV[payV(o)].n} · ${cr?esc(cr.n):'—'}${o.tc?' · <b style="color:var(--bad)">تعارض وقت</b>':''}</div>
+    <div class="kv"><span>المبلغ</span><b class="num">${money(tot)}</b></div>
+    <div class="kv"><span class="sm">العميل ضغط استلمت</span><span class="sm num">${o.cok?tm(o.cok):'ما ضغطش'}</span></div>
+    <div class="kv"><span class="sm">صورة المندوب</span><span class="sm num">${o.pat?tm(o.pat):'—'}</span></div>
+    <div class="kv"><span class="sm">وقت التسليم</span><span class="sm num">${o.t.delivered?tm(o.t.delivered):'—'}</span></div>
+    ${u?`<div class="phs" style="margin-top:8px"><button class="pht" data-act="photo-view" data-id="${o.id}" data-k="pay" aria-label="شاشة التحويل"><img src="${esc(u)}" alt="" loading="lazy"><span>التحويل</span></button></div>`:'<div class="xs mute" style="margin-top:6px">مفيش صورة تحويل</div>'}
+    ${o.tc?`<div class="note bad" style="margin:8px 0 0">${ic('alert','sm')}<span>الأوقات مش متقاربة. راجع الصورة مع العميل والمندوب. المسؤولية على المندوب.</span></div>`:''}
+    ${del?(r==='wait'?`<div class="acts" style="margin-top:10px"><button class="btn pri" data-act="pay-review" data-id="${o.id}" data-v="1">${ic('check','sm')}الفلوس وصلت حسابنا</button><button class="btn ghost" data-act="pay-review" data-id="${o.id}" data-v="0">ما وصلتش</button></div><div class="xs mute" style="margin-top:6px">راجع الصورة وحساب فودافون كاش أو إنستا باي. لو وصلت بتتشال من عهدة المندوب، ولو لأ بتفضل عليه.</div>`
+      :`<div class="kv" style="margin-top:6px"><span class="sm">${r==='ok'?'اتأكد':'اتسجّل إنها ما وصلتش'}${o.pokAt?' الساعة '+tm(o.pokAt):''}</span></div><div class="acts" style="margin-top:6px"><button class="btn ghost sm" data-act="pay-review" data-id="${o.id}" data-v="">رجّعها للمراجعة</button></div>`):''}</div>`}).join('');
+  return xferSettings()+`<div class="h-sec" style="margin-top:14px"><h2>مراجعة التحويلات</h2><small>${wait?n(wait)+' في الانتظار':n(L.length)}${cf?' · '+n(cf)+' تعارض':''}</small></div>${list}`;
+}
+function payReview(id,v){
+  const val=v===''?null:v==='1';
+  if(LIVE){lv(()=>rpc('admin_pay_review',{p_order:id,p_ok:val}),val===true?'اتأكد وتشال من عهدة المندوب':val===false?'اتسجّل إنها ما وصلتش. فاضلة على المندوب':'رجعت للمراجعة');return}
+  const o=ordBy(id);if(!o)return;
+  payLegs(o).filter(x=>x.status==='delivered'&&isEpay(payV(x))).forEach(x=>{
+    const was=x.pok===true;x.pok=val;x.pokAt=val===null?null:nowTs();const now=val===true;
+    const k=dayKey(x.t.delivered)+'|'+x.courierId,h=S.hand[k];
+    if(h&&was!==now&&!S.cpay[k])h.exp+=now?-x.total:x.total});
+  save();render();toast(val===true?'اتأكد وتشال من عهدة المندوب':val===false?'اتسجّل إنها ما وصلتش. فاضلة على المندوب':'رجعت للمراجعة');
+}
+function xferSave(){
+  const vc=toLatin($('#xf-vc')?.value||'').replace(/\s/g,''),ip=($('#xf-ip')?.value||'').trim();
+  if(vc&&!okPhone(vc)){toast('رقم فودافون كاش لازم يكون ١١ رقم يبدأ بـ 01',true);return}
+  S.cfg.xfer={...(S.cfg.xfer||{}),vcNo:vc,ipNo:ip};
+  if(!appNo(S.ui.cart.pay||'cash')&&S.ui.cart.pay!=='cash')S.ui.cart.pay='cash';
+  if(LIVE)pushCfg();save();render();toast(vc||ip?'اتحفظت أرقام التحويل':'اتشالت أرقام التحويل');
+}
+
+/* ---------- الأفعال ---------- */
+const AEP={
+  'pay-pick':d=>{
+    const g=d.g==='1',note=g?($('#grp-note')?.value||''):'';S.ui.cart.pay=PAYV[d.v]?d.v:'cash';
+    if(g){grpSheet();const i=$('#grp-note');if(i)i.value=note}else{cxSave();render()}},
+  'pay-change':d=>paySheet(d.id),
+  'pay-set':d=>paySet(d.id,d.v),
+  'pay-copy':d=>cpCopy(d.v),
+  'cust-ok':d=>custOk(d.id),
+  'pay-proof':d=>camPick(f=>sendPayProof(d.id,f)),
+  'pay-review':d=>payReview(d.id,d.v),
+  'xfer-save':()=>xferSave(),
+};
 /* ============ المالك ============ */
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setP=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const isToday=ts=>dayKey(ts)===dayKey(nowTs());
 function vOwner(){
   const tab=S.ui.tab.owner;let body='';
-  if(tab==='today')body=oToday();else if(tab==='orders')body=oOrders();else if(tab==='cash')body=oCash();else if(tab==='settle')body=oSettle();else body=oAdmin();
+  if(tab==='today')body=oToday();else if(tab==='orders')body=oOrders();else if(tab==='cash')body=oCash()+epOwnerCard();else if(tab==='settle')body=oSettle();else body=oAdmin();
   const late=S.orders.filter(o=>o.status==='placed'&&(nowTs()-o.t.placed)/60000>slaPrep(o)).length;
-  body=stlOwnerBanner()+body;
-  return{html:body,tabs:tabBtn('owner','today','chart','اليوم',late)+tabBtn('owner','orders','receipt','الأوردرات')+tabBtn('owner','cash','cash','الكاش')+tabBtn('owner','settle','wallet','التسوية')+tabBtn('owner','cfg','sliders','الإدارة',S.reqs.filter(r=>r.st==='pending').length+S.orders.filter(o=>o.cmp&&o.cmp.st==='open').length)};
+  body=(tab==='cash'?'':epBanner())+stlOwnerBanner()+body;
+  return{html:body,tabs:tabBtn('owner','today','chart','اليوم',late)+tabBtn('owner','orders','receipt','الأوردرات')+tabBtn('owner','cash','cash','الكاش',epPend())+tabBtn('owner','settle','wallet','التسوية')+tabBtn('owner','cfg','sliders','الإدارة',S.reqs.filter(r=>r.st==='pending').length+S.orders.filter(o=>o.cmp&&o.cmp.st==='open').length)};
 }
 function dayRail(){
   const t=nowTs();let m=minsOfDay(t);if(m<480)m+=1440;const pos=mm=>Math.max(0,Math.min(100,(mm-480)/1020*100));
@@ -3525,7 +3711,7 @@ function oCash(){
     return `<div class="h-sec" style="margin-top:8px"><h2 style="font-size:16px">${D===dayKey(nowTs())?'النهارده':D}</h2></div>`+rows.map(({c,d})=>{
       const dv=d.h?d.diff:0;
       return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div style="flex:1"><b>${esc(c.n)}</b><div class="sm mute">${n(d.L.length)} أوردر اتسلّم</div></div>${d.h?pill(dv===0?'مظبوط':dv<0?'ناقص '+money(-dv):'زيادة '+money(dv),dv===0?'ok':'bad'):hs==='ok'?pill('في الميعاد','info'):hs==='late'?pill('متأخر','warn'):pill('عدّى ١ ص','bad')}</div>
-      <div class="kv" style="margin-top:8px"><span>المفروض يسلّم</span><b class="num">${money(d.exp)}</b></div>
+      <div class="kv" style="margin-top:8px"><span>المفروض يسلّم</span><b class="num">${money(d.exp)}</b></div>${d.e?`<div class="kv"><span class="sm">منه تحويل في انتظار المراجعة</span><span class="sm num">${money(d.e)}</span></div>`:''}${d.ev?`<div class="kv"><span class="sm">اتأكد وتشال من عهدته</span><span class="sm num">${money(d.ev)}</span></div>`:''}${d.e?`<div class="note warn" style="margin:6px 0">${ic('alert','sm')}<span>راجع التحويلات (تحت) قبل ما تقفل الكاش.</span></div>`:''}
       ${d.h?`<div class="kv"><span>سلّم ${tm(d.h.at)}</span><b class="num">${money(d.h.amt)}</b></div>`:`<label class="fld" style="margin:8px 0"><span>الكاش اللي سلّمه فعلًا</span><input class="inp" type="number" inputmode="decimal" id="hand-${D}-${c.id}" value="${d.exp}"></label><button class="btn pri blk" data-act="hand" data-d="${D}" data-c="${c.id}">${ic('check')}اقفل الكاش</button>`}
       ${d.h?(d.p?`<div class="kv"><span>أجره اتصرف ${tm(d.p.at)}</span><b class="num">${money(d.p.amt)}</b></div>`:`<div class="kv"><span>أجره عن الرحلات</span><b class="num">${money(d.pay)}</b></div>${dv<0?`<div class="kv"><span>ناقص الكاش يتخصم</span><b class="num">− ${money(-dv)}</b></div>`:''}<button class="btn gold blk" style="margin-top:8px" data-act="cpay" data-d="${D}" data-c="${c.id}">اعتمد الأجر ${money(Math.max(0,d.pay+Math.min(0,dv)))}</button>`):''}</div>`}).join('');
   }).join('');
@@ -3649,6 +3835,7 @@ const A={
    if(!S.orders.some(o=>o.uid===u.id&&o.status==='delivered')&&T.goods+T.fee>S.cfg.firstCap){toast('أول طلب ليك لحد '+money(S.cfg.firstCap)+'. قلّل الطلب شوية، وبعد أول توصيلة بيتفتح الحد',true);return}
    const X=cartPayload(),pe=cartPayErr(X);if(pe){toast(pe,true);return}
    const o=newOrder({shopId:T.sh.id,placeId:u.addr.pid,addr:u.addr,lines:T.L.map(l=>[l.p.id,l.q]),name:X.forO?X.fn:(X.name||u.n),phone:X.forO?X.fp:u.ph,note:X.note,uid:S.ui.userId,silent:X.silent,photo:X.photo,forO:X.forO,disc:T.disc});
+   if(isEpay(X.pay)){o.pay=X.pay;o.pfee=xferFee(X.pay,o.total);save()}
    S.ui.cart={shopId:null,items:{}};S.ui.tab.customer='orders';S.ui.openShop=null;render(true);toast('الطلب وصل للمحل. كود التسليم عندك تحت');confetti();pop(880)},
  'order-cancel':d=>confirmSheet('نلغي الطلب؟','الطلب لسه ماتجهّزش، تقدر تلغيه من غير حاجة.','ألغي الطلب',()=>{closeSheet();cancelOrder(d.id);render();toast('الطلب اتلغى')},true),
  'shop-toggle':()=>{const s=shopBy(S.ui.shopId);s.open=!s.open;render()},
@@ -3660,7 +3847,7 @@ const A={
  accept:d=>accSheet(d.id),
  'acc-go':d=>{closeSheet();const e=acceptOrder(d.id,S.ui.courId,+d.m);render();e?toast(e,true):toast('تمام. المحل عارف إنك جاي')},
  'drop-courier':d=>confirmSheet('نشيل المندوب؟','الأوردر هيرجع لباقي المندوبين.','شيل المندوب',()=>{closeSheet();const e=dropCourier(d.id);render();e?toast(e,true):toast('اتشال المندوب')},true),
- deliver:d=>{const e=deliver(d.id,$('#code-'+d.id)?.value||'');if(e){toast(e,true);return}render();toast('اتسلّم. حصّلت '+money(ordBy(d.id).total))},
+ deliver:d=>{const e=deliver(d.id,$('#code-'+d.id)?.value||'');if(e){toast(e,true);return}render();const o=ordBy(d.id);toast(isEpay(payV(o))?'اتسلّم. التحويل في انتظار مراجعة الإدارة':'اتسلّم. حصّلت '+money(o.total))},
  ret:d=>retSheet(d.id),
  'ret-go':d=>{const r=window.__R[+d.i];closeSheet();returnOrder(d.id,r[0],r[1]);render();toast('اتسجّل. رجّع الأوردر للمحل')},
  clk:d=>{S.off+=+d.m*60000;save();render()},
@@ -3668,7 +3855,7 @@ const A={
  'clk-real':()=>{S.off=0;save();render()},
  of:d=>{S.ui.of=d.k;render()},
  hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)){toast('اكتب المبلغ اللي استلمته',true);return}
-   S.hand[d.d+'|'+d.c]={amt:v,exp:courierDay(d.c,d.d).exp,at:nowTs()};save();render();toast('اتقفل كاش '+courBy(d.c).n)},
+   S.hand[d.d+'|'+d.c]={amt:v,exp:courierDay(d.c,d.d).exp,expE:courierDay(d.c,d.d).e,at:nowTs()};save();render();toast('اتقفل كاش '+courBy(d.c).n)},
  cpay:d=>{const x=courierDay(d.c,d.d),amt=Math.max(0,x.pay+Math.min(0,x.diff));S.cpay[d.d+'|'+d.c]={at:nowTs(),amt};save();render();toast('اتصرف '+money(amt)+' لـ '+courBy(d.c).n)},
  'copy-stmt':d=>{const sh=shopBy(d.id),txt=stmtText(sh,shopStatement(d.id,dayKey(nowTs())),dayKey(nowTs()));
    const show=()=>openSheet('كشف التسوية',`<pre style="white-space:pre-wrap;font-family:var(--sans);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0">${esc(txt)}</pre>`);
@@ -3707,7 +3894,7 @@ const A={
    if(!Object.keys(items).length){toast('المنتجات دي مش متاحة دلوقتي',true);return}
    if(S.ui.cart.shopId!==x.id)parkCart();delete parked()[x.id];S.ui.cart={shopId:x.id,items};S.ui.tab.customer='cart';S.ui.openShop=null;render(true);toast('اتضافت للسلة')}
 };
-Object.assign(A,A2,AI,AP,AO,AM,AX,AQ,AMP,AMS,AST);
+Object.assign(A,A2,AI,AP,AO,AM,AX,AQ,AMP,AMS,AST,AEP);
 function poKeep(){if(!PO)return;PO.name=$('#po-name')?.value??PO.name;PO.phone=$('#po-phone')?.value??PO.phone}
 function poRestore(){if(PO.name)$('#po-name').value=PO.name;if(PO.phone)$('#po-phone').value=PO.phone}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();buzz(el.dataset.act);f(el.dataset,el)}});
