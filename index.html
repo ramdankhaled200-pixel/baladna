@@ -758,7 +758,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796383061';
+const BUILD='1796384659';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -962,7 +962,9 @@ function cancelOrder(id){const o=ordBy(id);if(!o)return false;
   if(!L.length||!L.every(canCxl))return false;
   L.forEach(x=>{x.status='cancelled';x.t.cancelled=nowTs()});save();return true}
 const handClosed=(day,cid)=>!!S.hand[day+'|'+cid];
-function cashInHand(cid){return S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!handClosed(dayKey(o.t.delivered),cid)&&!((o.pay==='vodafone_cash'||o.pay==='instapay')&&o.pok===true)).reduce((a,o)=>a+o.total,0)}
+/* الأوردر اتقفل كاشه لو اتسلّم قبل آخر قفل كاش للمندوب في يومه (القفل ممكن يتكرر في اليوم) */
+const isClosed=o=>{const h=o.courierId&&o.t.delivered&&S.hand[dayKey(o.t.delivered)+'|'+o.courierId];return !!(h&&o.t.delivered<=h.at)};
+function cashInHand(cid){return S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!isClosed(o)&&!((o.pay==='vodafone_cash'||o.pay==='instapay')&&o.pok===true)).reduce((a,o)=>a+o.total,0)}
 const capOf=c=>c.tenure<S.cfg.capDays?S.cfg.capNew:S.cfg.capTrusted;
 const etaCustOf=(km,veh)=>Math.max(5,Math.ceil(km*({bike:8,moto:3}[veh]||4))+4);
 function acceptOrder(id,cid,eta){
@@ -1015,18 +1017,34 @@ function returnOrder(id,reason,fault){
 
 /* ============ التسوية ============ */
 const payoutOf=o=>payoutDay(o.status==='delivered'?o.t.delivered:o.t.returned);
-function shopStatement(shopId,D){
-  const L=S.orders.filter(o=>o.shopId===shopId&&!o.shopPaid&&((o.status==='delivered')||(o.status==='returned'&&o.retFee>0))&&payoutOf(o)<=D);
-  const pay=[],held=[];L.forEach(o=>{(o.status==='returned'||handClosed(dayKey(o.t.delivered),o.courierId)?pay:held).push(o)});
-  const sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
-  const goods=sum(pay.filter(o=>o.status==='delivered'),o=>o.goods),comm=sum(pay.filter(o=>o.status==='delivered'),o=>o.comm),ret=sum(pay,o=>o.retFee||0);
-  return{pay,held,goods,comm,ret,net:goods-comm-ret,heldGoods:sum(held,o=>o.goods),cnt:pay.filter(o=>o.status==='delivered').length};
+function shopStatement(shopId){
+  /* التسوية بإيد الأونر في أي وقت: كل أوردر اتسلّم ولسه ماتدفعش لصاحبه. held = اللي فلوسه لسه ماوصلتناش (كاش عند المندوب أو تحويل بيتراجع) للتنبيه بس */
+  const pay=S.orders.filter(o=>o.shopId===shopId&&!o.shopPaid&&((o.status==='delivered')||(o.status==='returned'&&o.retFee>0)));
+  const held=pay.filter(o=>o.status==='delivered'&&((o.pay==='vodafone_cash'||o.pay==='instapay')?o.pok!==true:!isClosed(o)));
+  const sum=(a,f)=>a.reduce((x,o)=>x+f(o),0),dl=pay.filter(o=>o.status==='delivered');
+  const goods=sum(dl,o=>o.goods),comm=sum(dl,o=>o.comm),ret=sum(pay,o=>o.retFee||0);
+  const ts=pay.map(o=>o.status==='delivered'?o.t.delivered:o.t.returned).filter(Boolean);
+  return{pay,held,goods,comm,ret,net:goods-comm-ret,heldGoods:sum(held,o=>o.goods),cnt:dl.length,from:ts.length?Math.min(...ts):0,to:ts.length?Math.max(...ts):0};
+}
+/* شحنات المندوب: كل شحنة (أو أوردر لوحده) بمحلاتها وكاشها وأجره */
+function courGroups(L){
+  const m=new Map();
+  L.slice().sort((a,b)=>a.no-b.no).forEach(o=>{const k=o.grp||o.id;if(!m.has(k))m.set(k,{k,L:[]});m.get(k).L.push(o)});
+  return [...m.values()].map(g=>{
+    const ep=g.L.some(o=>o.pay==='vodafone_cash'||o.pay==='instapay');
+    return{...g,multi:g.L.length>1,shops:[...new Set(g.L.map(o=>shopBy(o.shopId).n))],cash:g.L.reduce((a,o)=>a+o.total,0),pay:g.L.reduce((a,o)=>a+o.courierPay,0),
+      at:Math.max(...g.L.map(o=>o.t.delivered||0)),closed:g.L.every(isClosed),ep,tc:g.L.some(o=>o.tc),pok:ep?(g.L.every(o=>o.pok===true)?true:g.L.some(o=>o.pok===false)?false:null):null,
+      goods:g.L.reduce((a,o)=>a+o.goods,0),fee:g.L.reduce((a,o)=>a+(o.fee||0),0)};
+  }).sort((a,b)=>b.at-a.at);
 }
 function courierDay(cid,D){
   const L=S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&dayKey(o.t.delivered)===D);
   const ep=o=>o.pay==='vodafone_cash'||o.pay==='instapay',ev=L.filter(o=>ep(o)&&o.pok===true).reduce((a,o)=>a+o.total,0),exp=L.reduce((a,o)=>a+o.total,0)-ev,e=L.filter(o=>ep(o)&&o.pok==null).reduce((a,o)=>a+o.total,0),pay=L.reduce((a,o)=>a+o.courierPay,0);
-  const h=S.hand[D+'|'+cid],p=S.cpay[D+'|'+cid];
-  return{L,exp,e,ev,pay,h,p,diff:h?h.amt-h.exp:0};
+  const h=S.hand[D+'|'+cid],p=S.cpay[D+'|'+cid],C=L.filter(o=>h&&o.t.delivered<=h.at),O=L.filter(o=>!(h&&o.t.delivered<=h.at));
+  const sm=(a,f)=>a.reduce((x,o)=>x+f(o),0),oev=sm(O.filter(o=>ep(o)&&o.pok===true),o=>o.total),oe=sm(O.filter(o=>ep(o)&&o.pok==null),o=>o.total);
+  const cPay=sm(C,o=>o.courierPay),diff=h?h.amt-h.exp:0,due=h?Math.max(0,cPay+Math.min(0,diff)):0,paid=p?p.amt:0;
+  const G=courGroups(L);
+  return{L,exp,e,ev,pay,h,p,diff,C,O,oexp:sm(O,o=>o.total)-oev,oe,oev,cPay,oPay:pay-cPay,due,paid,left:Math.max(0,due-paid),G,sh:G.length,mu:G.filter(g=>g.multi).length};
 }
 function handState(D){const t=nowTs(),cut=atTime(dayStartFromKey(D),21,30),late=atTime(addDays(dayStartFromKey(D),1),1,0);return t<=cut?'ok':t<=late?'late':'over'}
 
@@ -1127,7 +1145,7 @@ function liveLogout(expired){
 const ERR={bad_loc:'الموقع مش مظبوط. جرّب تاني',exists:'الرقم ده مسجّل قبل كده. جرّب تدخل',rate:'محاولات كتير. استنى شوية وجرّب تاني',weak:'كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل',bad_phone:'رقم الموبايل مش مظبوط',server:'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية',not_late:'المندوب لسه في وقته',acc_limit:'وصلت للحد الأقصى. شيل حاجة قديمة الأول أو استنى شوية',limit:'وصلت للحد: ٣ أفكار في الأسبوع. استنى شوية',not_found:'الفكرة دي مش موجودة',login:'سجّل دخول الأول',blocked:'حسابك موقوف عن الطلب بسبب أوردرات اترجعت. كلّم الدعم',too_many:'عندك ٣ أوردرات شغالة. استنى لما واحد يخلص',
  shop_closed:'المحل مقفول دلوقتي',place:'المنطقة مش متاحة',empty:'السلة فاضية',product:'في منتج من اللي طلبته مبقاش متاح. راجع السلة',
  addr:'اكتب عنوانك الأول: رقم البيت وأقرب علامة',not_allowed:'مش مسموح بالإجراء ده',proof_required:'لازم ترفع سكرين شوت التحويل الأول',settle_locked:'التأكيد اتقفل. اطلب من الأونر يفتحه تاني',settle_closed:'مهلة الـ ٤ دقايق خلصت واتأكدت التسوية تلقائي',not_ready:'الأوردر مش جاهز أو مندوب تاني استلمه',
- veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الفلوس اللي معاك (كاش وتحويلات لسه بتتراجع) وصلت للحد. سلّم الأول',pay_proof_required:'صوّر شاشة تحويل العميل الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
+ veh:'مركبتك مش مناسبة لحجم الأوردر ده',cap:'الفلوس اللي معاك (كاش وتحويلات لسه بتتراجع) وصلت للحد. سلّم الأول',pay_proof_required:'صوّر شاشة تحويل العميل الأول',not_closed:'اقفل كاش المندوب الأول',off_duty:'فعّل "في الخدمة" الأول',not_courier:'الحساب ده مش مندوب',
  not_yours:'الأوردر مش معاك',pending:'عندك طلب لسه مستني المراجعة',has_role:'عندك الدور ده بالفعل',bad_value:'القيمة مش صحيحة',not_admin:'مش مسموح',
  nothing:'مفيش حاجة تتدفع دلوقتي',not_found:'مش موجود',last_owner:'لازم يفضل مالك واحد على الأقل',net:'مفيش اتصال بالنت. جرّب تاني',
  bad_code:'الكود غلط. اطلبه من العميل',locked:'الكود اتقفل بعد محاولات كتير. كلّم صاحب المشروع',
@@ -1971,9 +1989,9 @@ const AL={
    lv(async()=>{const r=await rpc('courier_deliver',{p_order:d.id,p_code:code});if(r)throw new Error(r)},null,()=>{const o=ordBy(d.id);toast(o&&isEpay(payV(o))?'اتسلّم. التحويل في انتظار مراجعة الإدارة':'اتسلّم. حصّلت '+money(o?o.total:0))})},
  'ret-go':d=>{const r=window.__R[+d.i];closeSheet();lv(()=>rpc('courier_return',{p_order:d.id,p_reason:r[0],p_fault:r[1]}),'اتسجّل. رجّع الأوردر للمحل')},
  /* مالك */
- hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)){toast('اكتب المبلغ اللي استلمته',true);return}
+ hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)||v<0){toast('اكتب المبلغ اللي استلمته',true);return}
    lv(()=>rpc('admin_close_hand',{p_day:d.d,p_courier:d.c,p_amt:v}),'اتقفل كاش '+courBy(d.c).n)},
- cpay:d=>lv(()=>rpc('admin_pay_courier',{p_day:d.d,p_courier:d.c}),null,r=>toast('اتصرف '+money(r)+' لـ '+courBy(d.c).n)),
+ cpay:d=>lv(()=>rpc('admin_pay_courier',{p_day:d.d,p_courier:d.c}),null,r=>toast(r>0?'اتصرف '+money(r)+' لـ '+courBy(d.c).n:'مفيش جديد يتصرف')),
  'po-send':()=>{poKeep();const L=Object.entries(PO.q);if(!L.length)return;const x=PO;
    lv(()=>rpc('admin_phone_order',{p_shop:x.shop,p_place:x.place,p_lines:L.map(([pid,q])=>({pid,q})),p_name:x.name||'عميل تليفون',p_phone:x.phone||''}),'اتسجّل الأوردر وراح للمحل',()=>{PO=null;closeSheet()})},
  'req-ok':d=>lv(()=>rpc('admin_approve_request',{p_req:d.id}),'اتوافق على الطلب'),
@@ -2243,7 +2261,7 @@ function shopHome(sh,mineO){
   return `<section class="top shh"><div class="shr">${logo(sh,60)}<div class="grow"><div class="gr">${greet()}</div><h1>${esc(u.n)}</h1><div class="sub">${esc(sh.n)} · ${CATS[sh.cat].n} ${verB(sh)}</div></div><button class="ed" data-act="shop-edit" aria-label="تعديل بيانات المحل">${ic('edit')}</button></div>
     <div class="opn ${sh.open?'on':''}"><span class="dot"></span><div class="grow"><b>${shopState(sh).t}</b><small>${shopState(sh).s}</small></div><button class="toggle ${isMan(sh)?'on':''}" data-act="shop-toggle" aria-label="فتح وقفل المحل" aria-pressed="${isMan(sh)}"></button></div></section>
   ${need?`<button class="strip" data-act="tab" data-role="shop" data-k="orders">${ic('bell')}<span><b>عندك ${n(need)} ${need>2?'أوردرات':need===2?'أوردرين':'أوردر'} مستنيك</b><small>افتح الأوردرات وجهّزها</small></span>${ic('go','go')}</button>`:`<div class="note ok" style="margin-top:14px">${ic('check')}<span>مفيش أوردرات مستنية دلوقتي.${live?` في ${n(live)} في الطريق للعميل.`:''}</span></div>`}
-  <div class="kpis" style="margin-top:${need?'12px':'0'}"><div class="kpi hl"><small>مبيعات النهارده</small><b class="num">${money(sales)}</b></div><div class="kpi"><small>أوردرات اتسلّمت</small><b class="num">${n(dl.length)}</b></div><div class="kpi"><small>شغالة دلوقتي</small><b class="num">${n(need+live)}</b></div><div class="kpi"><small>هتستلم الساعة ١٠ م</small><b class="num">${money(st.net)}</b></div></div>
+  <div class="kpis" style="margin-top:${need?'12px':'0'}"><div class="kpi hl"><small>مبيعات النهارده</small><b class="num">${money(sales)}</b></div><div class="kpi"><small>أوردرات اتسلّمت</small><b class="num">${n(dl.length)}</b></div><div class="kpi"><small>شغالة دلوقتي</small><b class="num">${n(need+live)}</b></div><div class="kpi"><small>ليك عندنا</small><b class="num">${money(st.net)}</b></div></div>
   <div class="card" style="margin-top:12px"><div class="kv" style="border:0;padding:0 0 8px"><span><b>لو المحل زحمة</b><div class="xs mute">العميل هيشوف إن التجهيز أبطأ</div></span></div><div class="seg2 sm" role="group" aria-label="زحمة المحل">${[[0,'عادي'],[10,'+١٠ دقايق'],[20,'+٢٠ دقيقة']].map(([v,l])=>`<button class="${(sh.busy||0)===v?'on':''}" data-act="busy" data-v="${v}" aria-pressed="${(sh.busy||0)===v}">${l}</button>`).join('')}</div></div>
   ${isMan(sh)?`<div class="h-sec"><h2>إيقاف مؤقت</h2></div>${pauseCard(sh)}`:''}
   ${offersCard(sh)}
@@ -2254,7 +2272,7 @@ function shopHome(sh,mineO){
   <div class="h-sec"><h2>منتجاتك</h2><button class="btn sm pri" data-act="prod-new">${ic('plus','sm')}أضف منتج</button></div>
   ${top.length?`<div class="list">${top.map(p=>prodRow(p,sh)).join('')}</div>${sh.prods.length>top.length?`<div style="padding:0 16px 8px"><button class="btn ghost blk sm" data-act="tab" data-role="shop" data-k="prods">كل المنتجات (${n(sh.prods.length)})</button></div>`:''}`:`<div class="card">${empty('grid','لسه مفيش منتجات','<div class="sm">ضيف أول منتج بصورته وسعره وبيتعرض للعملاء.</div>')}</div>`}
   <div class="h-sec"><h2>حسابك</h2></div>
-  <div class="card dark" style="margin-bottom:10px"><small style="color:var(--on-d)">هتستلم الساعة ١٠ م</small><div style="font-family:var(--disp);font-size:30px;font-weight:700;color:var(--gold)" class="num">${money(st.net)}</div><div class="sm" style="color:var(--on-d)">من ${n(st.cnt)} أوردر اتسلّم</div></div>
+  <div class="card dark" style="margin-bottom:10px"><small style="color:var(--on-d)">ليك عندنا لحد دلوقتي</small><div style="font-family:var(--disp);font-size:30px;font-weight:700;color:var(--gold)" class="num">${money(st.net)}</div><div class="sm" style="color:var(--on-d)">من ${n(st.cnt)} أوردر اتسلّم · بنسوّي معاك في ميعاد بيتحدد</div></div>
   <div class="list"><button class="row" data-act="tab" data-role="shop" data-k="acct"><div class="tile s">${ic('wallet')}</div><div class="grow"><div class="t">الحساب والتسوية</div><div class="m"><span>الفترة المجانية والعمولة</span></div></div>${ic('go','go')}</button>
   <button class="row" data-act="shop-edit"><div class="tile s">${ic('store')}</div><div class="grow"><div class="t">بيانات المحل واللوجو</div><div class="m"><span>الاسم والصور والعنوان والمواعيد</span></div></div>${ic('go','go')}</button>
   <div class="row"><div class="tile s">${ic('speaker')}</div><div class="grow"><div class="t">تنبيه صوتي للأوردر الجديد</div><div class="m"><button data-act="snd-test" style="color:var(--palm-d);font-weight:600">جرّب الصوت</button></div></div><button class="toggle ${S.ui.snd===0?'':'on'}" data-act="snd-toggle" aria-label="تنبيه صوتي" aria-pressed="${S.ui.snd!==0}"></button></div>
@@ -2293,10 +2311,9 @@ function shopOrder(o,sh){
 function vShopAcct(sh){
   const D=dayKey(nowTs()),st=shopStatement(sh.id,D),cnt=sh.prior+S.orders.filter(o=>o.shopId===sh.id&&o.status==='delivered').length,days=Math.floor((nowTs()-sh.since)/DAY);
   const free=cnt<=S.cfg.freeOrders&&days<=S.cfg.freeDays,pd=Math.min(100,days/S.cfg.freeDays*100),po=Math.min(100,cnt/S.cfg.freeOrders*100);
-  return `<div class="h-sec"><h2>حسابك النهارده</h2></div>
-  <div class="card dark"><small style="color:var(--on-d)">هتستلم الساعة ١٠ م</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(st.net)}</div><div class="sm" style="color:var(--on-d)">من ${n(st.cnt)} أوردر اتسلّم</div></div>
-  <div class="card"><div class="kv"><span>قيمة بضاعتك</span><b class="num">${money(st.goods)}</b></div><div class="kv"><span>عمولة بلدنا</span><b class="num">${free?'صفر (فترة مجانية)':money(st.comm)}</b></div>${st.ret?`<div class="kv"><span>رسوم رجوع بسبب المحل</span><b class="num">${money(st.ret)}</b></div>`:''}
-  ${st.held.length?`<div class="kv"><span>معلّق لحد ما المندوب يسلّم الكاش</span><b class="num">${money(st.heldGoods)}</b></div>`:''}</div>
+  return `<div class="h-sec"><h2>حسابك عندنا</h2></div>
+  <div class="card dark"><small style="color:var(--on-d)">ليك عندنا لحد دلوقتي</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(st.net)}</div><div class="sm" style="color:var(--on-d)">من ${n(st.cnt)} أوردر اتسلّم · بنسوّي معاك في ميعاد بيتحدد</div></div>
+  <div class="card"><div class="kv"><span>قيمة بضاعتك</span><b class="num">${money(st.goods)}</b></div><div class="kv"><span>عمولة بلدنا</span><b class="num">${free?'صفر (فترة مجانية)':money(st.comm)}</b></div>${st.ret?`<div class="kv"><span>رسوم رجوع بسبب المحل</span><b class="num">${money(st.ret)}</b></div>`:''}</div>
   <div class="card"><b>الفترة المجانية</b><div class="sm mute" style="margin-bottom:10px">${free?'بتخلص بأول حاجة تحصل: ٤٠ يوم أو ٣٠٠ أوردر.':'خلصت. العمولة ٥٪ بحد أقصى '+money(S.cfg.commCap)+' للشحنة.'}</div>
   <div class="kv" style="border:0;padding-bottom:2px"><span class="sm">الأيام</span><span class="sm num">${n(Math.min(days,S.cfg.freeDays))} من ${n(S.cfg.freeDays)}</span></div><div class="bar"><i style="width:${pd}%"></i></div>
   <div class="kv" style="border:0;padding:10px 0 2px"><span class="sm">الأوردرات</span><span class="sm num">${n(Math.min(cnt,S.cfg.freeOrders))} من ${n(S.cfg.freeOrders)}</span></div><div class="bar"><i style="width:${po}%"></i></div></div>
@@ -3335,7 +3352,7 @@ function stlSendO(){
   const now=nowTs();
   if(f.id){const x=stlBy(f.id);if(x){x.proof=f.d;x.at=now;x.dl=now+STL_MS;x.sp=null;x.sat=null;x.dis=null;x.act=null;x.res=null;x.note=null}save();render();toast('اتحدّث الإثبات وبلّغنا التاجر');return}
   const D=dayKey(now),st=shopStatement(f.shopId,D);st.pay.forEach(o=>o.shopPaid=D);
-  S.shopPay[D+'|'+f.shopId]={at:now,amt:st.net};
+  {const pv=S.shopPay[D+'|'+f.shopId];S.shopPay[D+'|'+f.shopId]={at:now,amt:(pv?pv.amt:0)+st.net}}
   if(st.net>0)stlList().unshift({id:'d'+now,day:D,shopId:f.shopId,amt:st.net,proof:f.d,at:now,dl:now+STL_MS,sp:null,sat:null,dis:null,act:null,res:null,note:null});
   save();render();toast('اتبعت للتاجر. عنده ٤ دقايق يأكد');
 }
@@ -3574,24 +3591,36 @@ function sendPayProof(id,f){
 
 /* ---------- المندوب: حسابي (العهدة) ---------- */
 function heldSplit(cid){
-  const L=S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!handClosed(dayKey(o.t.delivered),cid)&&heldOf(o)),ks=new Set();let cash=0,e=0;
+  const L=S.orders.filter(o=>o.status==='delivered'&&o.courierId===cid&&!isClosed(o)&&heldOf(o)),ks=new Set();let cash=0,e=0;
   L.forEach(o=>{ks.add(o.grp||o.id);if(isEpay(payV(o))&&o.pok==null)e+=o.total;else cash+=o.total});
   return{cash,e,n:ks.size,tot:cash+e};
 }
 const heldLine=c=>{const h=heldSplit(c.id);return h.n?`<div class="sm" style="color:var(--on-d);margin-top:6px">${n(h.n)} ${h.n>2?'شحنات':'شحنة'} = ${money(h.tot)}${h.e?` · منها ${money(h.e)} تحويل في انتظار المراجعة`:''}</div>`:''};
 const revPill=o=>{if(!isEpay(payV(o)))return'';const r=payRev(o);return r==='ok'?pill('التحويل اتأكد وتشال من عهدتك','ok'):r==='no'?pill('التحويل ما اتأكدش، فاضل عليك','bad'):pill('تم التحويل أونلاين، في انتظار المراجعة','warn')};
+/* صف شحنة: محلاتها وكاشها وأجر المندوب. own=true بصوت المندوب، وإلا بصوت الأونر */
+function grpRow(g,own){
+  const o0=g.L[0],ph=g.L.find(o=>o.ph&&o.ph.pay),r=payRev(o0);
+  const rv=!g.ep?'':own?revPill(o0):(r==='ok'?pill('التحويل اتأكد','ok'):r==='no'?pill('التحويل ما وصلش','bad'):pill('تحويل في انتظار المراجعة','warn'));
+  const legs=g.multi?`<div class="sm mute" style="margin-top:6px">${g.L.map(o=>`${esc(shopBy(o.shopId).n)}: ${money(o.total)} · أجر ${money(o.courierPay)}`).join('<br>')}</div>`:'';
+  return `<div class="row"><div class="grow"><div class="t">${g.shops.map(esc).join(' + ')}</div><div class="m"><span>${g.multi?n(g.L.length)+' محلات في شحنة':'طلب '+nof(o0.no)}</span><span>${tm(g.at)}</span><span>${payWord(o0)}</span>${g.ep&&g.tc?`<span style="color:var(--bad)">تعارض وقت</span>`:''}</div>${legs}
+  <div style="margin-top:6px">${g.closed?pill(own?'كاشها اتسلّم':'كاشها اتقفل','ok'):pill(own?'لسه معاك':'لسه عند المندوب','warn')} ${rv}</div></div>${ph?`<button class="pht sm" data-act="photo-view" data-id="${ph.id}" data-k="pay" aria-label="شاشة التحويل"><img src="${esc(ph.ph.pay)}" alt=""></button>`:''}
+  <div style="text-align:end"><b class="num">${money(g.cash)}</b><div class="xs mute">${own?'أجرك':'أجره'} ${money(g.pay)}</div></div></div>`;
+}
+const grpSum=d=>`${n(d.sh)} ${d.sh>2?'شحنات':'شحنة'}${d.mu?` (منها ${n(d.mu)} متعددة المحلات)`:''} · ${n(d.L.length)} ${d.L.length>2?'أوردرات':'أوردر'}`;
 function courLedger(c){
   const D=dayKey(nowTs()),d=courierDay(c.id,D),hs=handState(D),h=heldSplit(c.id),cap=capOf(c),pc=Math.min(100,h.tot/cap*100);
-  const row=o=>`<div class="row"><div class="grow"><div class="t">${esc(shopBy(o.shopId).n)}</div><div class="m"><span>طلب ${nof(o.no)}</span><span>${tm(o.t.delivered)}</span><span>${payWord(o)}</span>${isEpay(payV(o))&&o.tc?`<span style="color:var(--bad)">تعارض وقت</span>`:''}</div>${isEpay(payV(o))?`<div style="margin-top:6px">${revPill(o)}</div>`:''}</div>${o.ph&&o.ph.pay?`<button class="pht sm" data-act="photo-view" data-id="${o.id}" data-k="pay" aria-label="شاشة التحويل"><img src="${esc(o.ph.pay)}" alt=""></button>`:''}<b class="num">${money(o.total)}</b></div>`;
   return `<div class="h-sec"><h2>حسابي</h2></div>
   <div class="card dark"><small style="color:var(--on-d)">اللي معاك ولسه ما اتوردش</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(h.tot)}</div>
   <div class="sm" style="color:var(--on-d)">${h.n?`${n(h.n)} ${h.n>2?'شحنات':'شحنة'} · كاش ${money(h.cash)} · تحويل في انتظار المراجعة ${money(h.e)}`:'مفيش حاجة معاك دلوقتي'}</div>
   <div class="bar ${pc>=100?'bad':pc>=70?'warn':''}" style="margin-top:10px"><i style="width:${pc}%"></i></div><div class="xs" style="color:var(--on-d);margin-top:4px">الحد ${money(cap)}. لما توصله مش هتاخد شحنات جديدة لحد ما توردّ.</div></div>
   ${h.e?`<div class="note warn">${ic('alert')}<span>التحويلات اللي اتسجّلت أونلاين لسه بتتراجع من الإدارة. المبلغ بيفضل معاك ومحسوب عليك لحد ما يتأكد إن الفلوس وصلت حسابنا.</span></div>`:''}
-  <div class="h-sec"><h2>توريد النهارده</h2></div><div class="card dark"><small style="color:var(--on-d)">اللي تسلّمه</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(d.exp)}</div>
-  <div class="sm" style="color:var(--on-d)">${d.h?'اتسلّم '+tm(d.h.at)+(d.diff?` · الفرق ${money(d.diff)}`:' · مظبوط'):'ميعاد التسليم ٩:٣٠ م، والمتأخر لحد ١ ص'}${d.e?` · منه ${money(d.e)} تحويل في انتظار المراجعة`:''}${d.ev?` · اتشال ${money(d.ev)} اتأكد تحويلهم`:''}</div></div>
-  ${!d.h&&hs!=='ok'?`<div class="note ${hs==='over'?'bad':'warn'}">${ic('alert')}<span>${hs==='over'?'عدّى ميعاد ١ ص. كلّم صاحب المشروع.':'عدّى ٩:٣٠ م. سلّم اللي معاك في أقرب وقت.'}</span></div>`:''}
-  <div class="list">${d.L.map(row).join('')||empty('cash','لسه ماسلّمتش أوردرات النهارده')}</div>`;
+  <div class="h-sec"><h2>توريد النهارده</h2></div><div class="card dark"><small style="color:var(--on-d)">اللي تسلّمه دلوقتي</small><div style="font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold)" class="num">${money(d.oexp)}</div>
+  <div class="sm" style="color:var(--on-d)">${d.h?'آخر تسليم '+tm(d.h.at)+' · '+money(d.h.amt)+(d.diff?` · الفرق ${money(d.diff)}`:' · مظبوط'):'التسليم ٩:٣٠ م أو لما صاحب المشروع يطلب'}${d.oe?` · منه ${money(d.oe)} تحويل في انتظار المراجعة`:''}</div></div>
+  ${d.O.length&&d.oexp>0&&hs!=='ok'?`<div class="note ${hs==='over'?'bad':'warn'}">${ic('alert')}<span>${hs==='over'?'عدّى ميعاد ١ ص. كلّم صاحب المشروع.':'عدّى ٩:٣٠ م. سلّم اللي معاك في أقرب وقت.'}</span></div>`:''}
+  <div class="h-sec"><h2>أجرك النهارده</h2><small>${grpSum(d)}</small></div><div class="card"><div class="kv"><span>أجر الشحنات كلها</span><b class="num">${money(d.pay)}</b></div>
+  ${d.paid?`<div class="kv"><span class="sm">اتصرف لك</span><span class="sm num">${money(d.paid)}</span></div>`:''}${d.diff<0?`<div class="kv"><span class="sm">ناقص كاش بيتخصم</span><span class="sm num">− ${money(-d.diff)}</span></div>`:''}
+  ${d.oPay>0?`<div class="kv"><span class="sm">أجر شحنات لسه ماتسلّمش كاشها</span><span class="sm num">${money(d.oPay)}</span></div><div class="xs mute">بيتصرف بعد ما صاحب المشروع يقفل كاشها.</div>`:''}</div>
+  <div class="list">${d.G.map(g=>grpRow(g,true)).join('')||empty('cash','لسه ماسلّمتش أوردرات النهارده')}</div>`;
 }
 
 /* ---------- الأونر: أرقام التطبيق + مراجعة التحويلات ---------- */
@@ -3631,7 +3660,7 @@ function payReview(id,v){
   payLegs(o).filter(x=>x.status==='delivered'&&isEpay(payV(x))).forEach(x=>{
     const was=x.pok===true;x.pok=val;x.pokAt=val===null?null:nowTs();const now=val===true;
     const k=dayKey(x.t.delivered)+'|'+x.courierId,h=S.hand[k];
-    if(h&&was!==now&&!S.cpay[k])h.exp+=now?-x.total:x.total});
+    if(h&&was!==now&&x.t.delivered<=h.at)h.exp+=now?-x.total:x.total});
   save();render();toast(val===true?'اتأكد وتشال من عهدة المندوب':val===false?'اتسجّل إنها ما وصلتش. فاضلة على المندوب':'رجعت للمراجعة');
 }
 function xferSave(){
@@ -3654,6 +3683,7 @@ const AEP={
   'pay-proof':d=>camPick(f=>sendPayProof(d.id,f)),
   'pay-review':d=>payReview(d.id,d.v),
   'xfer-save':()=>xferSave(),
+  'cdet':d=>{const u=S.ui.cdet||(S.ui.cdet={});u[d.k]=!u[d.k];render()},
 };
 /* ============ المالك ============ */
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
@@ -3669,8 +3699,8 @@ function vOwner(){
 function dayRail(){
   const t=nowTs();let m=minsOfDay(t);if(m<480)m+=1440;const pos=mm=>Math.max(0,Math.min(100,(mm-480)/1020*100));
   const mk=(mm)=>`<div class="mk" style="inset-inline-start:${pos(mm)}%"></div>`;
-  return `<div class="day"><div class="rail"></div><div class="fill" style="width:${pos(m)}%"></div>${mk(1290)}${mk(1320)}${mk(1500)}<div class="nowp" style="inset-inline-start:${pos(m)}%"></div></div>
-  <div class="xs" style="color:var(--on-d);display:flex;justify-content:space-between;margin-top:14px"><span>٨ ص</span><span>كاش ٩:٣٠ م</span><span>تسوية ١٠ م</span><span>متأخر ١ ص</span></div>`;
+  return `<div class="day"><div class="rail"></div><div class="fill" style="width:${pos(m)}%"></div>${mk(1290)}${mk(1500)}<div class="nowp" style="inset-inline-start:${pos(m)}%"></div></div>
+  <div class="xs" style="color:var(--on-d);display:flex;justify-content:space-between;margin-top:14px"><span>٨ ص</span><span>تسليم الكاش ٩:٣٠ م</span><span>متأخر ١ ص</span></div>`;
 }
 function oToday(){
   if(S.ui.oAna)return ownerAna();
@@ -3704,28 +3734,36 @@ function oCard(o){
   <div class="tm">${chips.join('')}${o.source==='phone'?'<span>تليفون</span>':''}${o.courierId?`<span>${esc(courBy(o.courierId).n)}</span>`:''}${o.reason?`<span class="late">${esc(o.reason)}</span>`:''}${o.rel?`<span class="late">اعتذارات المندوبين: ${n(o.rel.n)} · ${esc(o.rel.r)}</span>`:''}</div>${phThumbs(o,['pick','del','ret'])}</div>`;
 }
 function oCash(){
-  const days=[...new Set(S.orders.filter(o=>o.status==='delivered').map(o=>dayKey(o.t.delivered)))].sort().reverse().slice(0,2);
+  const days=[...new Set(S.orders.filter(o=>o.status==='delivered'&&o.courierId).map(o=>dayKey(o.t.delivered)))].sort().reverse();
   if(!days.length)return `<div style="padding-top:40px">${empty('cash','لسه مفيش كاش للمراجعة')}</div>`;
-  return `<div class="h-sec"><h2>استلام الكاش</h2></div><div class="note">${ic('shield')}<span>المندوب بيسلّم الكاش كله ٩:٣٠ م. بنقارنه بالأوردرات اللي سلّمها في التطبيق، وبعدها بنحاسبه على أجره.</span></div>`+
-  days.map(D=>{
-    const rows=S.cours.map(c=>({c,d:courierDay(c.id,D)})).filter(x=>x.d.L.length||x.d.h);const hs=handState(D);
+  /* آخر يومين دايمًا، وأي يوم أقدم فيه كاش لسه ماتقفلش أو أجر ماتصرفش */
+  const info=D=>S.cours.map(c=>({c,d:courierDay(c.id,D)})).filter(x=>x.d.L.length);
+  const show=days.filter((D,i)=>i<2||info(D).some(x=>x.d.O.length||x.d.left>0));
+  return `<div class="h-sec"><h2>استلام الكاش</h2></div><div class="note">${ic('shield')}<span>انت اللي بتحدد وقت استلام الكاش من كل مندوب، وتقدر تقفله أكتر من مرة في اليوم. كل قفل بيتجمع على اللي قبله، وبعده بتعتمد أجره.</span></div>`+
+  show.map(D=>{
+    const rows=info(D),hs=handState(D);
     return `<div class="h-sec" style="margin-top:8px"><h2 style="font-size:16px">${D===dayKey(nowTs())?'النهارده':D}</h2></div>`+rows.map(({c,d})=>{
-      const dv=d.h?d.diff:0;
-      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div style="flex:1"><b>${esc(c.n)}</b><div class="sm mute">${n(d.L.length)} أوردر اتسلّم</div></div>${d.h?pill(dv===0?'مظبوط':dv<0?'ناقص '+money(-dv):'زيادة '+money(dv),dv===0?'ok':'bad'):hs==='ok'?pill('في الميعاد','info'):hs==='late'?pill('متأخر','warn'):pill('عدّى ١ ص','bad')}</div>
-      <div class="kv" style="margin-top:8px"><span>المفروض يسلّم</span><b class="num">${money(d.exp)}</b></div>${d.e?`<div class="kv"><span class="sm">منه تحويل في انتظار المراجعة</span><span class="sm num">${money(d.e)}</span></div>`:''}${d.ev?`<div class="kv"><span class="sm">اتأكد وتشال من عهدته</span><span class="sm num">${money(d.ev)}</span></div>`:''}${d.e?`<div class="note warn" style="margin:6px 0">${ic('alert','sm')}<span>راجع التحويلات (تحت) قبل ما تقفل الكاش.</span></div>`:''}
-      ${d.h?`<div class="kv"><span>سلّم ${tm(d.h.at)}</span><b class="num">${money(d.h.amt)}</b></div>`:`<label class="fld" style="margin:8px 0"><span>الكاش اللي سلّمه فعلًا</span><input class="inp" type="number" inputmode="decimal" id="hand-${D}-${c.id}" value="${d.exp}"></label><button class="btn pri blk" data-act="hand" data-d="${D}" data-c="${c.id}">${ic('check')}اقفل الكاش</button>`}
-      ${d.h?(d.p?`<div class="kv"><span>أجره اتصرف ${tm(d.p.at)}</span><b class="num">${money(d.p.amt)}</b></div>`:`<div class="kv"><span>أجره عن الرحلات</span><b class="num">${money(d.pay)}</b></div>${dv<0?`<div class="kv"><span>ناقص الكاش يتخصم</span><b class="num">− ${money(-dv)}</b></div>`:''}<button class="btn gold blk" style="margin-top:8px" data-act="cpay" data-d="${D}" data-c="${c.id}">اعتمد الأجر ${money(Math.max(0,d.pay+Math.min(0,dv)))}</button>`):''}</div>`}).join('');
+      const k=D+'|'+c.id,open=!!(S.ui.cdet&&S.ui.cdet[k]),dv=d.h?d.diff:0,hasNew=d.O.length>0;
+      const pl=d.h?pill(dv===0?'مظبوط':dv<0?'ناقص '+money(-dv):'زيادة '+money(dv),dv===0?'ok':'bad'):'';
+      const np=hasNew?pill('جديد '+money(d.oexp),hs==='ok'?'info':hs==='late'?'warn':'bad'):'';
+      return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="tile s" style="--tb:var(--lapis-l);--tc:var(--lapis)">${ic(VEH[c.veh].ic)}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="sm mute">${grpSum(d)}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${np}${pl}</div></div>
+      ${d.h?`<div class="kv" style="margin-top:8px"><span>اتسلّم لحد دلوقتي (آخر قفل ${tm(d.h.at)})</span><b class="num">${money(d.h.amt)}</b></div><div class="kv"><span class="sm">كان المفروض</span><span class="sm num">${money(d.h.exp)}</span></div>`:''}
+      ${hasNew?`<div class="kv" style="margin-top:${d.h?'4':'8'}px"><span>${d.h?'جديد بعد آخر قفل':'المفروض يسلّم'}</span><b class="num">${money(d.oexp)}</b></div>${d.oe?`<div class="kv"><span class="sm">منه تحويل في انتظار المراجعة</span><span class="sm num">${money(d.oe)}</span></div>`:''}${d.oev?`<div class="kv"><span class="sm">اتأكد وتشال من عهدته</span><span class="sm num">${money(d.oev)}</span></div>`:''}${d.oe?`<div class="note warn" style="margin:6px 0">${ic('alert','sm')}<span>راجع التحويلات (تحت) قبل ما تقفل الكاش.</span></div>`:''}
+        <label class="fld" style="margin:8px 0"><span>الكاش اللي استلمته فعلًا دلوقتي</span><input class="inp" type="number" inputmode="decimal" id="hand-${D}-${c.id}" value="${d.oexp}"></label><button class="btn pri blk" data-act="hand" data-d="${D}" data-c="${c.id}">${ic('check')}${d.h?'اقفل الجديد':'اقفل الكاش'}</button>`:''}
+      ${d.h?`<div style="margin-top:10px">${d.left>0?`<div class="kv"><span>أجره عن اللي اتقفل</span><b class="num">${money(d.cPay)}</b></div>${dv<0?`<div class="kv"><span class="sm">ناقص الكاش يتخصم</span><span class="sm num">− ${money(-dv)}</span></div>`:''}${d.paid?`<div class="kv"><span class="sm">اتصرف قبل كده</span><span class="sm num">${money(d.paid)}</span></div>`:''}<button class="btn gold blk" style="margin-top:8px" data-act="cpay" data-d="${D}" data-c="${c.id}">اعتمد الأجر ${money(d.left)}</button>`:d.p?`<div class="kv"><span>أجره اتصرف ${tm(d.p.at)}</span><b class="num">${money(d.paid)}</b></div>`:''}${d.oPay>0?`<div class="xs mute" style="margin-top:6px">أجر ${money(d.oPay)} لشحنات لسه ماتقفلش كاشها.</div>`:''}</div>`:''}
+      <button class="btn ghost blk sm" style="margin-top:10px" data-act="cdet" data-k="${k}">${open?'اخفي':'اعرض'} تفاصيل الشحنات (${n(d.sh)})</button>
+      ${open?`<div class="list" style="margin-top:8px">${d.G.map(g=>grpRow(g,false)).join('')}<div class="kv" style="margin-top:8px"><b>الإجمالي</b><b class="num">تحصيل ${money(d.exp+d.ev)} · أجره ${money(d.pay)}</b></div></div>`:''}</div>`}).join('');
   }).join('');
 }
-function stmtText(sh,st,D){return `كشف تسوية ${sh.n}\nالتاريخ: ${D}\n`+st.pay.filter(o=>o.status==='delivered').map(o=>`طلب ${n(o.no)}: بضاعة ${money(o.goods)}${o.comm?` − عمولة ${money(o.comm)}`:''}`).join('\n')+`\nإجمالي البضاعة: ${money(st.goods)}\nالعمولة: ${money(st.comm)}\n${st.ret?`رسوم رجوع: ${money(st.ret)}\n`:''}الصافي: ${money(st.net)}`+(st.held.length?`\nمعلّق لحد تسليم الكاش: ${money(st.heldGoods)}`:'')}
+function stmtText(sh,st,D){return `كشف تسوية ${sh.n}\nلحد: ${D}\n`+st.pay.filter(o=>o.status==='delivered').map(o=>`طلب ${n(o.no)}: بضاعة ${money(o.goods)}${o.comm?` − عمولة ${money(o.comm)}`:''}`).join('\n')+`\nإجمالي البضاعة: ${money(st.goods)}\nالعمولة: ${money(st.comm)}\n${st.ret?`رسوم رجوع: ${money(st.ret)}\n`:''}الصافي: ${money(st.net)}`}
 function oSettle(){
-  const D=dayKey(nowTs()),late=minsOfDay(nowTs())<22*60;
-  return `<div class="h-sec"><h2>تسوية المحلات</h2><small>الساعة ١٠ م</small></div><div class="note ${late?'warn':'ok'}">${ic('clock')}<span>${late?'لسه قبل ١٠ م. الأرقام دي اللي هتتدفع لو قفلنا دلوقتي.':'عدّى ١٠ م. ادفع للمحلات من الكشوف اللي تحت.'} أي كاش بعد ١٠ م بيروح لتسوية بكره.</span></div>`+
+  const D=dayKey(nowTs());
+  return `<div class="h-sec"><h2>تسوية المحلات</h2><small>في أي وقت</small></div><div class="note">${ic('clock')}<span>انت اللي بتحدد تسوّي إمتى. الكشف بيجمع كل أوردرات المحل اللي لسه ماتدفعتش. أي أوردر جديد بعد التسوية بيروح للي بعدها.</span></div>`+
   (S.shops.map(sh=>{
-    const st=shopStatement(sh.id,D);if(!st.pay.length&&!st.held.length)return'';
-    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${n(st.cnt)} أوردر${st.held.length?` · ${n(st.held.length)} معلّق`:''}</div></div><b class="num" style="font-size:18px;color:var(--palm-d)">${money(st.net)}</b></div>
-    <div class="kv" style="margin-top:8px"><span class="sm">بضاعة</span><span class="num">${money(st.goods)}</span></div><div class="kv"><span class="sm">عمولة ${st.pay.some(o=>o.comm)?'٥٪':'(فترة مجانية)'}</span><span class="num">− ${money(st.comm)}</span></div>${st.ret?`<div class="kv"><span class="sm">رسوم رجوع</span><span class="num">− ${money(st.ret)}</span></div>`:''}${st.held.length?`<div class="kv"><span class="sm" style="color:var(--warn)">معلّق (كاش لسه ماتسلّمش)</span><span class="num" style="color:var(--warn)">${money(st.heldGoods)}</span></div>`:''}
-    <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" data-act="copy-stmt" data-id="${sh.id}">${ic('copy','sm')}انسخ الكشف</button><button class="btn pri sm" data-act="pay-shop" data-id="${sh.id}" ${st.net<=0&&!st.pay.length?'disabled':''}>سجّل الدفع</button></div></div>`}).join('')||empty('wallet','مفيش حاجة للتسوية دلوقتي'))+stlOwnerList();
+    const st=shopStatement(sh.id);if(!st.pay.length)return'';
+    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(sh,38)}<div style="flex:1;min-width:0"><b>${esc(sh.n)}</b><div class="sm mute">${n(st.cnt)} أوردر${st.from?` · من ${dayKey(st.from)}`:''}</div></div><b class="num" style="font-size:18px;color:var(--palm-d)">${money(st.net)}</b></div>
+    <div class="kv" style="margin-top:8px"><span class="sm">بضاعة</span><span class="num">${money(st.goods)}</span></div><div class="kv"><span class="sm">عمولة ${st.pay.some(o=>o.comm)?'٥٪':'(فترة مجانية)'}</span><span class="num">− ${money(st.comm)}</span></div>${st.ret?`<div class="kv"><span class="sm">رسوم رجوع</span><span class="num">− ${money(st.ret)}</span></div>`:''}${st.held.length?`<div class="note warn" style="margin:8px 0 0">${ic('alert','sm')}<span>${n(st.held.length)} ${st.held.length>2?'أوردرات':'أوردر'} بضاعتها ${money(st.heldGoods)} فلوسها لسه ماوصلتناش (كاش عند المندوب أو تحويل بيتراجع). تقدر تسوّي دلوقتي أو تستنى.</span></div>`:''}
+    <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" data-act="copy-stmt" data-id="${sh.id}">${ic('copy','sm')}انسخ الكشف</button><button class="btn pri sm" data-act="pay-shop" data-id="${sh.id}">سجّل الدفع</button></div></div>`}).join('')||empty('wallet','مفيش حاجة للتسوية دلوقتي'))+stlOwnerList();
 }
 function cfgNum(path,label,suf='',step='any'){return `<label class="fld"><span>${label}</span><input class="inp" type="number" inputmode="decimal" step="${step}" min="0" value="${getP(S.cfg,path)}" data-bind="cfg" data-path="${path}">${suf?`<span class="xs mute" style="margin-top:3px">${suf}</span>`:''}</label>`}
 function oAdmin(){
@@ -3855,9 +3893,9 @@ const A={
  'clk-to':d=>setClock(+d.h,+d.mi),
  'clk-real':()=>{S.off=0;save();render()},
  of:d=>{S.ui.of=d.k;render()},
- hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)){toast('اكتب المبلغ اللي استلمته',true);return}
-   S.hand[d.d+'|'+d.c]={amt:v,exp:courierDay(d.c,d.d).exp,expE:courierDay(d.c,d.d).e,at:nowTs()};save();render();toast('اتقفل كاش '+courBy(d.c).n)},
- cpay:d=>{const x=courierDay(d.c,d.d),amt=Math.max(0,x.pay+Math.min(0,x.diff));S.cpay[d.d+'|'+d.c]={at:nowTs(),amt};save();render();toast('اتصرف '+money(amt)+' لـ '+courBy(d.c).n)},
+ hand:d=>{const v=parseFloat(toLatin($('#hand-'+d.d+'-'+d.c)?.value));if(isNaN(v)||v<0){toast('اكتب المبلغ اللي استلمته',true);return}
+   const k=d.d+'|'+d.c,x=courierDay(d.c,d.d),pv=S.hand[k];S.hand[k]={amt:(pv?pv.amt:0)+v,exp:x.exp,expE:x.e,at:nowTs()};save();render();toast('اتقفل كاش '+courBy(d.c).n)},
+ cpay:d=>{const x=courierDay(d.c,d.d);if(!x.h){toast('اقفل كاش المندوب الأول',true);return}const add=x.left;if(add>0)S.cpay[d.d+'|'+d.c]={at:nowTs(),amt:x.due};save();render();toast(add>0?'اتصرف '+money(add)+' لـ '+courBy(d.c).n:'مفيش جديد يتصرف')},
  'copy-stmt':d=>{const sh=shopBy(d.id),txt=stmtText(sh,shopStatement(d.id,dayKey(nowTs())),dayKey(nowTs()));
    const show=()=>openSheet('كشف التسوية',`<pre style="white-space:pre-wrap;font-family:var(--sans);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0">${esc(txt)}</pre>`);
    try{navigator.clipboard.writeText(txt).then(()=>toast('اتنسخ الكشف'),show)}catch(e){show()}},
