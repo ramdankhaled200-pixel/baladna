@@ -758,7 +758,7 @@ body.simple .btn{min-height:50px}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-const BUILD='1796381962';
+const BUILD='1796383061';
 'use strict';
 /* ============ أدوات ============ */
 const LS_KEY='baladna-app-v2', DAY=86400000;
@@ -1248,7 +1248,7 @@ async function doLogin(){
   try{await liveLogin(ph,pw);LV.fresh=true;$('#toast').innerHTML='';await liveLoad(true)}
   catch(e){toast(errAr(e),true);const x=$('#lg-btn');if(x)x.disabled=false}
 }
-const liveSplash=(msg,retry)=>`<div class="splash">${LOGO}<b>بلدنا</b>${msg?`<small>${msg}</small>`:'<i class="ld"></i>'}${retry?`<button class="btn pri" data-act="retry">حاول تاني</button>`:''}</div>`;
+const liveSplash=(msg,retry)=>`<div class="splash">${LOGO}<b>بلدنا</b>${msg?`<small>${msg}</small>`:'<i class="ld"></i>'}${retry?`<button class="btn pri" data-act="retry">حاول تاني</button><button class="btn ghost" style="margin-top:8px" data-act="reset-app">إعادة ضبط التطبيق (محتاج نت)</button>`:''}</div>`;
 /* ============ رسومات أصلية للأقسام والمنتجات واللوجوهات ============ */
 const svgA=(vb,inner,cls='')=>`<svg class="art ${cls}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 const ART={
@@ -1912,6 +1912,7 @@ const livePrice=el=>{const sh=shopBy(S.ui.shopId),p=sh&&sh.prods.find(x=>x.id===
   lv(()=>patch('products',p.id,{price:v,...(p.old&&v>=p.old?{old_price:null}:{})}),'اتغيّر السعر')};
 const AL={
  'lg-go':()=>doLogin(),
+ 'reset-app':()=>resetApp(),
  retry:()=>{$('#view').innerHTML=liveSplash('');liveLoad(true).catch(()=>{$('#view').innerHTML=liveSplash('مفيش اتصال بالسيرفر',true)})},
  'demo-go':()=>{try{localStorage.setItem(MODE_KEY,'demo')}catch(e){}location.reload()},
  'acct-pick':()=>confirmSheet('نخرّجك من الحساب؟','هتحتاج رقم موبايلك وكلمة السر عشان تدخل تاني.','اخرج',async()=>{closeSheet();try{await Promise.race([pushLeave(true),sleep(2500)])}catch(e){}liveLogout()},true),
@@ -3918,7 +3919,7 @@ let updPending=false;
 async function checkUpdate(){
   try{
     const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-    const cp=r.clone(),m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m||m[1]===BUILD)return;
+    const cp=r.clone(),m=(await r.text()).match(/const BUILD='(\d+)'/);if(!m||+m[1]<=+BUILD)return;
     try{const ks=await caches.keys();for(const k of ks)await(await caches.open(k)).put(new Request('index.html'),cp.clone())}catch(e){}
     updPending=true;applyUpdate();
   }catch(e){}
@@ -3948,6 +3949,7 @@ function boot(){
       liveLoad(true).then(introDone).catch(()=>{if(LV.auth)$('#view').innerHTML=liveSplash('مفيش اتصال بالسيرفر',true);introDone()})}
     else{render(true);introDone()}
   }else{render(true);introDone()}
+  try{const il=document.getElementById('intro');if(il)il.addEventListener('click',()=>{const e=document.getElementById('intro');if(!e)return;e.dataset.off='1';e.classList.add('out');setTimeout(()=>e.remove(),480)})}catch(e){}
   splashGuard();window.__up=1;
   setInterval(tick,1000);
   setTimeout(checkUpdate,2500);setInterval(()=>{checkUpdate();applyUpdate()},180000);
@@ -3969,6 +3971,11 @@ function splashGuard(){
   setInterval(kick,5000);
   const resume=()=>{if(document.visibilityState==='visible'&&LV.auth){if(LV.busy&&Date.now()-(LV.busyAt||0)>12000)LV.busy=false;if(stuck())kick();else if(S.ui.userId)liveLoad().catch(()=>{})}};
   document.addEventListener('visibilitychange',resume);window.addEventListener('pageshow',resume);window.addEventListener('online',resume);
+}
+/* مسح كاش التطبيق وتسجيل الـ service worker من جديد (بيحتاج نت). الحساب والبيانات ما بيتمسحوش */
+function resetApp(){
+  const go=()=>location.replace(location.pathname+'?r='+Date.now());
+  try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(r=>Promise.all(r.map(x=>x.unregister()))):0,window.caches?caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))):0]).then(go,go);setTimeout(go,4000)}catch(e){go()}
 }
 /* ============ مقدمة الفتح (لوجو بلدنا) ============ */
 function introDone(){

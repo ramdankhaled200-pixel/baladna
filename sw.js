@@ -1,4 +1,4 @@
-const V='baladna-v9',FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const V='baladna-v10',FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 /* الفتح فورًا من الكاش، والتحديث بيتجاب في الخلفية. عمره ما بيستنى النت عشان الصفحة تظهر */
@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{
   const nav=q.mode==='navigate'||/(\/|\.html)$/.test(u.pathname),key=nav?'index.html':q;
   e.respondWith(caches.open(V).then(async c=>{
     const hit=await c.match(key,{ignoreSearch:nav});
-    const net=fetch(nav?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):q).then(r=>{if(r&&r.ok)c.put(key,r.clone());return r});
+    const net=fetch(nav?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):q).then(r=>{if(r&&r.ok&&r.redirected&&nav)r=new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers});if(r&&r.ok)c.put(key,r.clone());return r});
     if(hit){e.waitUntil(net.catch(()=>{}));return hit}
     return net.catch(()=>nav?c.match('index.html'):Response.error()).then(r=>r||Response.error());
   }));
